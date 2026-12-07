@@ -842,11 +842,18 @@ function prettyPay(s) {
   return map[l] || capFirst(t);
 }
 function moneyRe() {
+  var hr = "(?:(?:an|a|per)\\s+(?:hours?|hrs?)\\b|\\/\\s*(?:hr|hours?)\\b|hourly\\b)";
+  var hrMis = "(?:(?:hours?|hrs?|dollars?|bucks)\\s+)?" + hr;
   return new RegExp([
     "\\$\\s*(?<ra>\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:dollars?\\s*)?(?:an\\s+hour|per\\s+hour|\\/\\s*(?:hr|hour)|hourly)\\s*(?:for|x|times)?\\s*(?<qa>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)\\b",
+    "(?:(?:it\\s+)?(?:took|takes|taken)|worked|spent|for)?\\s*(?<qg>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)(?:\\s+of\\s+(?:work|labor))?\\s*(?:(?:at|@|for|x|×)\\s+)?\\$?\\s*(?<rg>\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*" + hrMis,
+    "\\$?\\s*(?<ri>\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*" + hrMis + "\\s*(?:for|x|times)?\\s*(?<qi>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)\\b",
     "(?<qb>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)(?:\\s+of\\s+(?<ofx>(?:[A-Za-z'-]+\\s+){1,4}?))?\\s*(?:at|@|x|×)\\s*\\$?\\s*(?<rb>\\d[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*(?:dollars?|bucks))?(?:\\s*(?:an hour|per hour|\\/\\s*(?:hr|hour)|hourly|each))?",
     "(?<qc>\\d+(?:\\.\\d+)?)\\s*(?:x|×|@|at)\\s*\\$\\s*(?<rc>\\d[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*each)?",
     "\\b(?:owes?(?:\\s+me)?|charged?|price(?:\\s+is)?|total(?:\\s+is)?|costs?|comes?\\s+to|came\\s+to)\\s+\\$?\\s*(?<rd>\\d[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*(?:dollars?|bucks))?",
+    "\\$?\\s*(?<rh>\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*" + hrMis,
+    "(?:(?:it\\s+)?(?:took|takes|taken)|worked|spent)\\s+(?<qh>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)\\b",
+    "(?<qk>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)\\s+of\\s+(?:work|labor)\\b",
     "\\$\\s*(?<re>\\d[\\d,]*(?:\\.\\d{1,2})?)",
     "(?<![\\w.$])(?<rf>\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:dollars?|bucks)\\b"
   ].join("|"), "gi");
@@ -873,6 +880,10 @@ var DESC_FILLERS = [
 var DESC_CUT = /\b(?:she|he|they|i|we)\s+(?:is|are|was|were|will|can|could|should|would|said|says|wants?|needs?|has|had|have|going|gonna|owes?|pays?|paying|paid)\b/i;
 function cleanDesc(s) {
   var d = s.replace(/\u0001\d+\u0001/g, " ").replace(/[\u2018\u2019]/g, "'").replace(/[^A-Za-z0-9 '&\/%-]/g, " ").replace(/\s+/g, " ").trim();
+  d = d.replace(/\b(?:(?:it\s+)?took|worked|spent|for)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b/gi, " ");
+  d = d.replace(/\b\d+(?:\.\d+)?\s*(?:hours?|hrs?)\s+of\s+(?:work|labor)\b/gi, " ");
+  d = d.replace(/\b\$?\s*\d[\d,]*(?:\.\d{1,2})?\s*(?:(?:hours?|hrs?|dollars?|bucks)\s+)?(?:an|a|per)\s+(?:hours?|hrs?)\b/gi, " ");
+  d = d.replace(/\b\$?\s*\d[\d,]*(?:\.\d{1,2})?\s*\/\s*(?:hr|hours?)\b/gi, " ");
   d = d.replace(/\bfor\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b/gi, " ");
   DESC_FILLERS.forEach(function (re) { d = d.replace(re, " "); });
   d = d.replace(/\s+/g, " ").trim();
@@ -931,7 +942,7 @@ var SEG_DUE = /\b(?:and\s+)?(?:the\s+)?due\s+date(?:\s+is)?|\bdue\s+(?:in|on|upo
 var SEG_EMAIL = /\b(?:and\s+)?(?:(?:the|her|his|their|customer['’]?s)\s+)?e-?mails?(?:\s+address)?\s*(?:is|are|:)?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
 var SEG_ADDR = new RegExp(ADDR_KEY + "|" + ADDR_ANY, "gi");
 var SEG_NOTES = /\b(?:and\s+)?(?:the\s+)?(?:notes?\s+for\s+(?:the\s+)?customer|(?:add|leave|include)\s+a\s+note(?:\s+saying)?|notes?\s+is|notes?\s*[:\-]|notes?)\b|\b(?:please\s+)?(?:tell|say\s+to)\s+(?:him|her|them|the\s+customer)\b|\b(?:he|she|they|i|we|ig)\s+(?:says?|said|hay)\b|\b(?:he|she|they|i|we)\s+thanks\b|\bi\s+say\b|\bsay\s+thanks\b|\bthanks\s+for\b|\bthank\s+you\b/gi;
-var SEG_JOB = /\b\d+(?:\.\d+)?\s*(?:hours?|hrs?)\s*(?:at|@|x|×)|\$\s*\d|\b\d+(?:\.\d+)?\s*(?:dollars?|bucks)\b|\b\d+(?:\.\d+)?\s*(?:x|×|@|at)\s*\$|\b\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:sales\s*)?tax\b/gi;
+var SEG_JOB = /\b\d+(?:\.\d+)?\s*(?:hours?|hrs?)\s*(?:at|@|x|×)|\b(?:(?:it\s+)?took|worked|spent)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?)|\b\d+(?:\.\d+)?\s*(?:hours?|hrs?)\s+of\s+(?:work|labor)|\b\$?\s*\d[\d,]*(?:\.\d{1,2})?\s*(?:(?:hours?|hrs?|dollars?|bucks)\s+)?(?:an|a|per)\s+(?:hours?|hrs?)|\b\$?\s*\d[\d,]*(?:\.\d{1,2})?\s*\/\s*(?:hr|hours?)|\$\s*\d|\b\d+(?:\.\d+)?\s*(?:dollars?|bucks)\b|\b\d+(?:\.\d+)?\s*(?:x|×|@|at)\s*\$|\b\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:sales\s*)?tax\b/gi;
 function splitFieldSegments(w) {
   var kinds = [["pay", SEG_PAY], ["due", SEG_DUE], ["email", SEG_EMAIL], ["address", SEG_ADDR], ["notes", SEG_NOTES], ["job", SEG_JOB]];
   var marks = [];
@@ -1164,13 +1175,46 @@ function parseText(raw, today) {
   var re = moneyRe(), toks = [], t, text = w;
   while ((t = re.exec(w)) !== null) {
     var tok = { i: t.index, len: t[0].length, qty: 1, cents: 0, labor: false }, g = t.groups;
-    if (g.qa != null) { tok.qty = parseFloat(g.qa) || 1; tok.cents = toCents(g.ra); tok.labor = true; }
-    else if (g.qb != null) { tok.qty = parseFloat(g.qb) || 1; tok.cents = toCents(g.rb); tok.labor = true; tok.hint = g.ofx ? g.ofx.trim() : ""; }
-    else if (g.qc != null) { tok.qty = parseFloat(g.qc) || 1; tok.cents = toCents(g.rc); }
+    if (g.qa != null) { tok.qty = parseFloat(g.qa) || 1; tok.cents = toCents(g.ra); tok.labor = true; tok.qtyExplicit = true; tok.rate = true; }
+    else if (g.qg != null) { tok.qty = parseFloat(g.qg) || 1; tok.cents = toCents(g.rg); tok.labor = true; tok.qtyExplicit = true; tok.rate = true; }
+    else if (g.qi != null) { tok.qty = parseFloat(g.qi) || 1; tok.cents = toCents(g.ri); tok.labor = true; tok.qtyExplicit = true; tok.rate = true; }
+    else if (g.qb != null) { tok.qty = parseFloat(g.qb) || 1; tok.cents = toCents(g.rb); tok.labor = true; tok.qtyExplicit = true; tok.hint = g.ofx ? g.ofx.trim() : ""; }
+    else if (g.qc != null) { tok.qty = parseFloat(g.qc) || 1; tok.cents = toCents(g.rc); tok.qtyExplicit = true; }
+    else if (g.rh != null) { tok.cents = toCents(g.rh); tok.labor = true; tok.rate = true; tok.qty = 1; }
+    else if (g.qh != null || g.qk != null) { tok.qty = parseFloat(g.qh || g.qk) || 1; tok.cents = 0; tok.labor = true; tok.qtyExplicit = true; }
     else tok.cents = toCents(g.rd || g.re || g.rf);
     if (tok.cents > 0 || tok.qty) toks.push(tok);
   }
   if (toks.length) {
+    (function mergeHourTokens() {
+      var qis = [], ris = [], used = {};
+      toks.forEach(function (k, i) {
+        if (k.labor && k.cents === 0 && k.qtyExplicit) qis.push(i);
+        else if (k.rate && k.cents > 0 && !k.qtyExplicit) ris.push(i);
+      });
+      qis.forEach(function (qi) {
+        var best = -1, bestDist = Infinity;
+        ris.forEach(function (ri) {
+          if (used[ri]) return;
+          var dist = Math.abs(toks[ri].i - toks[qi].i);
+          if (dist < bestDist) { bestDist = dist; best = ri; }
+        });
+        if (best < 0) return;
+        used[best] = true;
+        var a = toks[qi], b = toks[best];
+        a.cents = b.cents;
+        a.rate = true;
+        var lo = a.i < b.i ? a.i + a.len : b.i + b.len;
+        var hi = a.i < b.i ? b.i : a.i;
+        var gap = w.slice(lo, hi);
+        if (/^\s*(?:(?:at|@|for|x|×|and|of|rate(?:\s+is)?)\s*)*$/i.test(gap)) {
+          var start = Math.min(a.i, b.i), end = Math.max(a.i + a.len, b.i + b.len);
+          a.i = start; a.len = end - start;
+        }
+        b.drop = true;
+      });
+      toks = toks.filter(function (k) { return !k.drop; });
+    })();
     var s2 = "", cur = 0;
     toks.forEach(function (k, idx) { s2 += w.slice(cur, k.i) + "\u0001" + idx + "\u0001"; cur = k.i + k.len; });
     s2 += w.slice(cur);
@@ -1209,6 +1253,30 @@ function parseText(raw, today) {
     var left = cleanDesc(w);
     if (left.length >= 4 && left.length <= 120) out.items = [{ description: left, quantity: 1, unitPriceCents: 0 }];
   }
+  (function hourRateFallback() {
+    function findHourRate(t) {
+      var m = /(?:\$\s*)?(\d[\d,]*(?:\.\d{1,2})?)\s*(?:(?:hours?|hrs?|dollars?|bucks)\s+)?(?:an|a|per)\s+(?:hours?|hrs?)\b|(?:\$\s*)(\d[\d,]*(?:\.\d{1,2})?)\s*\/\s*(?:hr|hours?)\b/i.exec(t);
+      return m ? toCents(m[1] || m[2]) : 0;
+    }
+    function findHourQty(t) {
+      var m = /(?:(?:it\s+)?took|worked|spent)\s+(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b/i.exec(t)
+        || /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s+of\s+(?:work|labor)\b/i.exec(t)
+        || /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b(?!\s*(?:an|a|per)\s+(?:hours?|hrs?))/i.exec(t);
+      return m ? (parseFloat(m[1]) || 0) : 0;
+    }
+    var srcText = String(raw || "") + " " + String(w || "");
+    var rate = findHourRate(srcText), qty = findHourQty(srcText);
+    if (!rate && !qty) return;
+    if (!out.items.length) {
+      var d0 = cleanDesc(w);
+      out.items = [{ description: d0 || "Labor", quantity: qty || 1, unitPriceCents: rate || 0 }];
+      return;
+    }
+    out.items.forEach(function (it) {
+      if (it.unitPriceCents === 0 && rate) it.unitPriceCents = rate;
+      if ((it.quantity === 1 || !it.quantity) && qty && qty !== 1 && (it.unitPriceCents === rate || (rate && it.unitPriceCents === 0))) it.quantity = qty;
+    });
+  })();
   return out;
 }
 
