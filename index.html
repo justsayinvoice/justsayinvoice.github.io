@@ -737,12 +737,46 @@ var MONTHS = { january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april:
 var WEEKDAYS = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
 var NUMWORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fourteen: 14, fifteen: 15, twenty: 20, thirty: 30 };
 var NOT_NAMES = /^(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|saturday|sunday|venmo|zelle|paypal|cash|check|cheque|apple|google|pay|app|invoice|bill|customer|note|notes|tax|total|due|net|tomorrow|today|street|avenue|road|drive|lane|court|way|place|circle|trail|highway|utah|the|and|for|she|he|they|we|my|our|his|her|their|please|new|labor|parts|service|cleaning|repair|work)$/i;
+var NAME_RESERVED = /^(?:venmo|zelle|paypal|cash|check|cheque|apple|google|pay|app|invoice|bill|customer|note|notes|tax|total|due|net|tomorrow|today|the|and|for|she|he|they|we|my|our|his|her|their|please|new|labor|parts|service|cleaning|repair|work|monday|tuesday|wednesday|thursday|friday|saturday|sunday|hello|hi|thanks|thank)$/i;
 var LOWER_STOP = /^(?:invoice|bill|charge|customer|the|a|an|my|i|we|she|he|they|it|this|that|work|did|done|please|new|also|and|for|to|at|on|in|of|owes|owed|total|price|cash|check|note|notes)$/i;
 var STREET = "street|st\\.?|avenue|ave\\.?|road|rd\\.?|boulevard|blvd\\.?|drive|dr\\.?|lane|ln\\.?|court|ct\\.?|way|place|pl\\.?|circle|cir\\.?|trail|trl\\.?|highway|hwy\\.?";
 var EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 var MONTH_ALT = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec";
-var STATE_ALT = "district of columbia|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|rhode island|south carolina|south dakota|west virginia|alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|ohio|oklahoma|oregon|pennsylvania|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming|al|ak|az|ar|ca|co|ct|de|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy|dc";
+var STATE_FULL = "district of columbia|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|rhode island|south carolina|south dakota|west virginia|alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|ohio|oklahoma|oregon|pennsylvania|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming";
+var STATE_ABBR = "al|ak|az|ar|ca|co|ct|de|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy|dc";
+var STATE_ALT = STATE_FULL + "|" + STATE_ABBR;
+var ADDR_WORD = "(?!(?:an?|the|and|at|on|for|per|to|of|in|is|was|with|hours?|hrs?|days?|weeks?|dollars?|bucks|cash|check|due|email|note|she|he|they|i|we)\\b)[A-Za-z0-9.'-]+";
+var GRID_DIR = "(?:north|south|east|west|n|s|e|w)";
+var ADDR_GRID = "\\d{1,6}\\s+" + GRID_DIR + "\\b\\.?\\s*\\d{1,6}\\s+" + GRID_DIR + "\\b\\.?";
+var ADDR_STREET = "\\d{1,6}\\s+" + ADDR_WORD + "(?:\\s+" + ADDR_WORD + "){0,3}\\s+(?:" + STREET + ")(?![\\w])";
+var ADDR_UNIT = "(?:\\s*,?\\s*(?:apt|apartment|unit|suite|ste|#)\\.?\\s*#?[A-Za-z0-9-]+)?";
+var ADDR_ANY = "(?<![$\\d.,])\\b(?:" + ADDR_GRID + "|" + ADDR_STREET + ")" + ADDR_UNIT;
+var ADDR_WHERE = "where\\s+(?:the\\s+)?(?:work|job|service)\\s+(?:was|is|got)\\s+(?:done|performed|completed)|where\\s+(?:she|he|they)\\s+lives?|where\\s+(?:i|we)\\s+(?:worked|did\\s+(?:the\\s+)?(?:work|job))";
+var ADDR_NOUN = "(?:(?:job|work|service)\\s+)?(?:address|location|site)(?:\\s+(?:of|for)\\s+(?:" + ADDR_WHERE + "|the\\s+(?:work|job)))?";
+var ADDR_KEY = "\\b(?:and\\s+)?(?:(?:the|her|his|their|customer['’]?s)\\s+)?" + ADDR_NOUN + "(?:\\s+(?:is|was))?\\b|\\b(?:" + ADDR_WHERE + ")(?:\\s+(?:is|was|at))?\\b|\\b(?:the\\s+)?(?:work|job)\\s+(?:was|is)\\s+(?:done|performed)\\s+at\\b|\\blives\\s+at\\b|\\blocated\\s+at\\b";
+var ADDR_TRAIL = "^\\s*(?:(?:is|was)\\s+(?:the\\s+|her\\s+|his\\s+|their\\s+|customer['’]?s\\s+)?" + ADDR_NOUN + "|(?:is|was)\\s+(?:" + ADDR_WHERE + ")|(?:" + ADDR_WHERE + "))\\b\\.?";
 
+var NW_UNITS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+var NW_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function wordsToNumber(str) {
+  var toks = String(str).toLowerCase().replace(/-/g, " ").split(/\s+/).filter(Boolean), total = 0, cur = 0, any = false;
+  for (var i = 0; i < toks.length; i++) {
+    var w = toks[i];
+    if (w === "and" || w === "a") continue;
+    if (NW_UNITS[w] != null) cur += NW_UNITS[w];
+    else if (NW_TENS[w] != null) cur += NW_TENS[w];
+    else if (w === "hundred") cur = (cur || 1) * 100;
+    else if (w === "thousand") { total += (cur || 1) * 1000; cur = 0; }
+    else return null;
+    any = true;
+  }
+  return any ? total + cur : null;
+}
+function normalizeNumberWords(t) {
+  var NUM = "(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)";
+  var re = new RegExp("\\b(?:a\\s+(?=(?:hundred|thousand)\\b))?" + NUM + "(?:[\\s-]+(?:and\\s+)?" + NUM + ")*(?=\\s*(?:dollars?|bucks|hours?|hrs?|%|percent)\\b)", "gi");
+  return t.replace(re, function (m) { var n = wordsToNumber(m); return n == null ? m : String(n); });
+}
 function cutAt(s, m) { return s.slice(0, m.index) + " " + s.slice(m.index + m[0].length); }
 function isoFromParts(y, m0, d) {
   var dt = new Date(y, m0, d, 12);
@@ -768,12 +802,23 @@ function findDue(w, today) {
   if (m) return { iso: today, m: m };
   m = /\b(?:(?:the\s+)?due\s+date(?:\s+is)?|due)\s+(?:on\s+|by\s+)?tomorrow\b|\b(?:due\s+)?tomorrow\b/i.exec(w);
   if (m) return { iso: addDays(today, 1), m: m };
-  m = /\b(?:(?:the\s+)?due\s+date(?:\s+is)?\s+)?(?:due\s+(?:on\s+|by\s+)?|by\s+|next\s+|this\s+)(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(?:the\s+)?due\s+date(?:\s+is)?\s+(?:on\s+|by\s+)?(?:next\s+|this\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.exec(w);
+  m = /\b(?:(?:the\s+)?due\s+date(?:\s+is)?|due)\s+(?:(?:on|by)\s+)?(?:(?:next|this)\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(?:by|next|this)\s+(?:(?:next|this)\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.exec(w);
   if (m) {
     base = dateOf(today); var day = (m[1] || m[2]).toLowerCase(); var diff = (WEEKDAYS[day] - base.getDay() + 7) % 7;
     if (diff === 0) diff = 7;
     return { iso: addDays(today, diff), m: m };
   }
+  m = new RegExp("\\b(?:(?:the\\s+)?due\\s+date(?:\\s+is)?|due|by|before)\\s+(?:on\\s+)?the\\s+(\\d{1,2})(st|nd|rd|th)?\\b(?:\\s+of\\s+(" + MONTH_ALT + "))?", "i").exec(w);
+  if (m && (m[2] || /due/i.test(m[0]))) {
+    var dn = parseInt(m[1], 10), y0 = parseInt(today.slice(0, 4), 10), m0 = parseInt(today.slice(5, 7), 10) - 1, isod;
+    if (m[3]) { var mi0 = MONTHS[m[3].toLowerCase()]; isod = isoFromParts(y0, mi0, dn); if (isod && isod < today) isod = isoFromParts(y0 + 1, mi0, dn); }
+    else { isod = isoFromParts(y0, m0, dn); if (!isod || isod < today) { var nx = new Date(y0, m0 + 1, 1, 12); isod = isoFromParts(nx.getFullYear(), nx.getMonth(), dn); } }
+    if (isod) return { iso: isod, m: m };
+  }
+  m = /\b(?:(?:the\s+)?due\s+date(?:\s+is)?|due|by)\s+(?:in\s+)?next\s+(week|month)\b/i.exec(w);
+  if (m) return { iso: m[1].toLowerCase() === "week" ? addDays(today, 7) : addMonths(today, 1), m: m };
+  m = /\b(?:(?:the\s+)?due\s+date(?:\s+is)?|due|by)\s+(?:at\s+|on\s+)?(?:the\s+)?end\s+of\s+(?:the\s+|this\s+)?month\b/i.exec(w);
+  if (m) { var bd = dateOf(today); return { iso: isoOf(new Date(bd.getFullYear(), bd.getMonth() + 1, 0, 12)), m: m }; }
   m = new RegExp("\\b(?:due\\s+)?(?:on\\s+|by\\s+|before\\s+)?(" + MONTH_ALT + ")\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b", "i").exec(w);
   if (m && /due|by|on|before/i.test(m[0])) {
     var y = parseInt(today.slice(0, 4), 10), mi = MONTHS[m[1].toLowerCase()], d = parseInt(m[2], 10);
@@ -797,20 +842,45 @@ function prettyPay(s) {
   return map[l] || capFirst(t);
 }
 function moneyRe() {
-  return /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:at|@|x|×)\s*\$?\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*(?:an hour|per hour|\/\s*(?:hr|hour)|hourly|each))?|(\d+(?:\.\d+)?)\s*(?:x|×|@|at)\s*\$\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*each)?|\b(?:owes?(?:\s+me)?|charged?|price(?:\s+is)?|total(?:\s+is)?|costs?|comes?\s+to|came\s+to)\s+\$?\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*(?:dollars?|bucks))?|\$\s*(\d[\d,]*(?:\.\d{1,2})?)|(?<![\w.$])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars?|bucks)\b/gi;
+  return new RegExp([
+    "\\$\\s*(?<ra>\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:dollars?\\s*)?(?:an\\s+hour|per\\s+hour|\\/\\s*(?:hr|hour)|hourly)\\s*(?:for|x|times)?\\s*(?<qa>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)\\b",
+    "(?<qb>\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)(?:\\s+of\\s+(?<ofx>(?:[A-Za-z'-]+\\s+){1,4}?))?\\s*(?:at|@|x|×)\\s*\\$?\\s*(?<rb>\\d[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*(?:dollars?|bucks))?(?:\\s*(?:an hour|per hour|\\/\\s*(?:hr|hour)|hourly|each))?",
+    "(?<qc>\\d+(?:\\.\\d+)?)\\s*(?:x|×|@|at)\\s*\\$\\s*(?<rc>\\d[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*each)?",
+    "\\b(?:owes?(?:\\s+me)?|charged?|price(?:\\s+is)?|total(?:\\s+is)?|costs?|comes?\\s+to|came\\s+to)\\s+\\$?\\s*(?<rd>\\d[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*(?:dollars?|bucks))?",
+    "\\$\\s*(?<re>\\d[\\d,]*(?:\\.\\d{1,2})?)",
+    "(?<![\\w.$])(?<rf>\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:dollars?|bucks)\\b"
+  ].join("|"), "gi");
 }
+var DESC_FILLERS = [
+  /\b(?:(?:the|this|that|my|our)\s+)?(?:(?:invoice|bill|job|final|grand)\s+)?(?:amount|total|price|cost|charge|fee)\s+(?:is|was|will\s+be|comes?\s+to|came\s+to)(?:\s+(?:for|about|around|only|just))?\b/gi,
+  /\b(?:the|this|that)\s+(?:invoice|bill)\s+(?:is|was|will\s+be)\b/gi,
+  /\b(?:invoice|bill)\s+is\b/gi,
+  /\b(?:it|that|this)\s+(?:comes?|came)\s+to\b/gi,
+  /\b(?:i|we)\s+(?:am\s+|are\s+)?charg(?:e|ed|ing)(?:\s+(?:her|him|them|the\s+customer))?\b/gi,
+  /\bcharg(?:e|ed|ing)\s+(?:her|him|them|the\s+customer)\b/gi,
+  /\b(?:bill|invoice)\s+(?:her|him|them)\b/gi,
+  /\b(?:a\s+)?flat\s+(?:rate|fee|price|charge)(?:\s+of)?\b/gi,
+  /\b(?:for\s+)?a\s+total\s+of\b|\btotal\s+of\b/gi,
+  /\b(?:he|she|they|i|we|you|the\s+customer)(?:['’](?:ll|s|re|d))?\s+(?:will\s+|can\s+|is\s+|are\s+|would\s+|going\s+to\s+|gonna\s+)?(?:pay|pays|paying|paid)(?:\s+(?:me|us))?\b/gi,
+  /\b(?:will|can)\s+pay\b/gi,
+  /\b(?:pay|pays|paying|paid)\s+(?:me\s+|us\s+)?(?:by|with|via|through|in|using)\b/gi,
+  /\b(?:he|she|they|i|we|you|it|that|there)['’](?:ll|s|re|d|ve|m)\b/gi,
+  /\b(?:(?:and|the|her|his|their|customer['’]?s)\s+)*(?:e-?mail|address|notes?)(?:\s+(?:is|are|of))?\b/gi,
+  /\bwhere\s+the\s+(?:work|job)\s+was\s+done\b/gi,
+  /\b(?:the\s+)?due(?:\s+date)?(?:\s+is)?\b/gi,
+  /\b(?:is\s+|are\s+)?(?:going\s+to|gonna)\b/gi
+];
+var DESC_CUT = /\b(?:she|he|they|i|we)\s+(?:is|are|was|were|will|can|could|should|would|said|says|wants?|needs?|has|had|have|going|gonna|owes?|pays?|paying|paid)\b/i;
 function cleanDesc(s) {
   var d = s.replace(/\u0001\d+\u0001/g, " ").replace(/[\u2018\u2019]/g, "'").replace(/[^A-Za-z0-9 '&\/%-]/g, " ").replace(/\s+/g, " ").trim();
   d = d.replace(/\bfor\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b/gi, " ");
-  d = d.replace(/\b(?:he'?s|she'?s|they'?re)\s+going\s+to\b/gi, " ");
-  d = d.replace(/\b(?:he'?s|she'?s|they'?re)\b/gi, " ");
-  d = d.replace(/\b(?:email|address|due(?:\s+date)?)\s+is\b/gi, " ");
-  d = d.replace(/\b(?:email|address|notes?)\b/gi, " ");
+  DESC_FILLERS.forEach(function (re) { d = d.replace(re, " "); });
   d = d.replace(/\s+/g, " ").trim();
-  var lead = /^(?:and|for|of|the|a|an|plus|then|also|it|was|is|that|owes?|owed|me|charged?|charge|charging|total|price|cost|costs|about|only|just|she|he|they|we|i|my|our|invoice|bill|billed|please|to|at|on|each|per|can|pay|paid|due)\s+/i;
-  var trail = /\s+(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|we|can|pay|paid|owes?)$/i;
+  d = d.split(DESC_CUT)[0].trim();
+  var lead = /^(?:and|for|of|the|a|an|plus|then|also|it|was|is|are|were|that|this|these|those|where|so|but|because|owes?|owed|me|charged?|charge|charging|total|price|cost|costs|about|only|just|she|he|they|we|i|my|our|invoice|bill|billed|please|to|at|on|each|per|can|pay|paid|due)\s+/i;
+  var trail = /\s+(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|we|i|can|pay|paid|owes?|is|are|was|this|that|her|his|their|it)$/i;
   for (var i = 0; i < 8; i++) { var b = d; d = d.replace(lead, "").replace(trail, ""); if (d === b) break; }
-  if (/^(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|can|pay|owes?|total|price|due|paid)$/i.test(d)) d = "";
+  if (/^(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|can|pay|owes?|total|price|due|paid|worked|work|working|labor|hours?|flat|is|are|was|this|that|her|his|their)$/i.test(d)) d = "";
   if (d.length > 90) d = d.slice(0, 90).trim();
   return capFirst(d);
 }
@@ -843,20 +913,23 @@ function prettyState(s) {
   if (/^[A-Za-z]{2}$/.test(t)) return t.toUpperCase();
   return prettyCity(t);
 }
-var CITY_BAD = /^(?:the|a|an|and|or|of|to|at|on|for|by|with|from|this|that|my|his|her|their|our|cash|check|cheque|card|email|due|note|notes|thanks|thank|pay|paid|hours?|hrs?|days?|weeks?|months?|now|out|customer)$/i;
+var CITY_BAD = /^(?:the|a|an|and|or|of|to|at|on|for|by|with|from|this|that|my|his|her|their|our|cash|check|cheque|card|email|due|note|notes|thanks|thank|pay|paid|hours?|hrs?|days?|weeks?|months?|now|out|customer|is|was|where|work|address|invoice|bill|amount|total|he|she|they|i|we|it|its|she'll|he'll|they'll)$/i;
 function cityWords(s) {
-  var words = String(s || "").split(/\s+/), keep = [];
-  for (var i = 0; i < words.length && keep.length < 3; i++) {
-    if (!words[i] || CITY_BAD.test(words[i])) break;
-    keep.push(words[i]);
+  var str = String(s || ""), re = /\S+/g, mm, keep = [], capStart = null, end = 0;
+  while ((mm = re.exec(str)) !== null && keep.length < 3) {
+    var w = mm[0];
+    if (CITY_BAD.test(w)) break;
+    if (capStart === null) capStart = /^[A-Z]/.test(w);
+    if (capStart && !/^[A-Z]/.test(w)) break;
+    keep.push(w); end = mm.index + w.length;
   }
-  return keep.join(" ");
+  return { text: keep.join(" "), end: end };
 }
 /* field-keyword segmentation */
-var SEG_PAY = /\b(?:and\s+)?(?:(?:he['’]?s|she['’]?s|they['’]?re|he|she|they|the\s+customer)\s+)?(?:can\s+|going\s+to\s+)?pay(?:s|ing|ment)?\s+(?:me\s+)?(?:by|with|via|through|in)|\b(?:he['’]?s|she['’]?s|they['’]?re|he|she|they)\s+going\s+to\s+pay|\b(?:she|he|they|the\s+customer)\s+can\s+pay|\bpaid\s+(?:by|with|via|in)?\s*(?:cash|check|cheque|card)|\bchecks?\s+payable\s+to|\b(?:venmo|zelle|pay\s?pal|cash\s?app|apple\s?pay|google\s?pay)\b/gi;
-var SEG_DUE = /\b(?:and\s+)?(?:the\s+)?due\s+date(?:\s+is)?|\bdue\s+(?:in|on|upon|by|today|tomorrow|immediately|within)|\bdue\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\bdue\s+(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)|\bdue\s+\d|\bnet\s*\d+|\b(?:in|within)\s+(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(?:days?|weeks?|months?)\b|\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(?:days?|weeks?|months?)\s+(?:from\s+now|out)\b/gi;
-var SEG_EMAIL = /\b(?:and\s+)?(?:the\s+)?e-?mails?\s*(?:is|are|:)?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
-var SEG_ADDR = new RegExp("\\b(?:and\\s+)?(?:(?:her|his|their|the|customer(?:'s)?)\\s+)?address(?:\\s+is)?\\b|\\blives\\s+at\\b|\\blocated\\s+at\\b|(?<![$\\d.,])\\b\\d{1,6}\\s+[A-Za-z0-9.'-]+(?:\\s+[A-Za-z0-9.'-]+){0,3}\\s+(?:" + STREET + ")(?![\\w])", "gi");
+var SEG_PAY = /\b(?:and\s+)?(?:(?:he['’]?s|she['’]?s|they['’]?re|he['’]?ll|she['’]?ll|they['’]?ll|i['’]?ll|we['’]?ll|he|she|they|the\s+customer)\s+)?(?:(?:can|will|would|is\s+going\s+to|going\s+to|gonna)\s+)?pay(?:s|ing|ment)?\s+(?:me\s+|us\s+)?(?:by|with|via|through|in)|\b(?:he['’]?s|she['’]?s|they['’]?re|he|she|they)\s+going\s+to\s+pay|\b(?:she|he|they|the\s+customer)\s+can\s+pay|\bpaid\s+(?:by|with|via|in)?\s*(?:cash|check|cheque|card)|\bchecks?\s+payable\s+to|\b(?:venmo|zelle|pay\s?pal|cash\s?app|apple\s?pay|google\s?pay)\b/gi;
+var SEG_DUE = /\b(?:and\s+)?(?:the\s+)?due\s+date(?:\s+is)?|\bdue\s+(?:in|on|upon|by|today|tomorrow|immediately|within)|\bdue\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\bdue\s+(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)|\bdue\s+\d|\bnet\s*\d+|\b(?:in|within)\s+(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(?:days?|weeks?|months?)\b|\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(?:days?|weeks?|months?)\s+(?:from\s+now|out)\b|\bdue\b|\b(?:by|before)\s+the\s+\d{1,2}(?:st|nd|rd|th)\b|\bby\s+(?:the\s+)?end\s+of\b|\b(?:by|before)\s+next\s+(?:week|month)\b/gi;
+var SEG_EMAIL = /\b(?:and\s+)?(?:(?:the|her|his|their|customer['’]?s)\s+)?e-?mails?(?:\s+address)?\s*(?:is|are|:)?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
+var SEG_ADDR = new RegExp(ADDR_KEY + "|" + ADDR_ANY, "gi");
 var SEG_NOTES = /\b(?:and\s+)?(?:the\s+)?(?:notes?\s+for\s+(?:the\s+)?customer|(?:add|leave|include)\s+a\s+note(?:\s+saying)?|notes?\s+is|notes?\s*[:\-]|notes?)\b|\b(?:please\s+)?(?:tell|say\s+to)\s+(?:him|her|them|the\s+customer)\b|\b(?:he|she|they|i|we|ig)\s+(?:says?|said|hay)\b|\b(?:he|she|they|i|we)\s+thanks\b|\bi\s+say\b|\bsay\s+thanks\b|\bthanks\s+for\b|\bthank\s+you\b/gi;
 var SEG_JOB = /\b\d+(?:\.\d+)?\s*(?:hours?|hrs?)\s*(?:at|@|x|×)|\$\s*\d|\b\d+(?:\.\d+)?\s*(?:dollars?|bucks)\b|\b\d+(?:\.\d+)?\s*(?:x|×|@|at)\s*\$|\b\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:sales\s*)?tax\b/gi;
 function splitFieldSegments(w) {
@@ -895,16 +968,19 @@ function splitFieldSegments(w) {
       else parts[i].text = "";
     }
   }
-  function setJob(text) {
-    var put = false;
+  // edit job text in place (keeps the original word order): fn(text) returns new text, or null for "no change"
+  function editJob(fn) {
     for (var i = 0; i < parts.length; i++) {
-      if (parts[i].type !== "job") continue;
-      if (!put) { parts[i].text = text || ""; put = true; }
-      else parts[i].text = "";
+      if (parts[i].type !== "job" || !parts[i].text) continue;
+      var r = fn(parts[i].text);
+      if (r != null) { parts[i].text = r; return true; }
     }
-    if (!put) parts.push({ type: "job", index: 0, text: text || "" });
+    return false;
   }
-  return { parts: parts, join: join, harvest: harvest, setJob: setJob };
+  function mapJob(fn) {
+    for (var i = 0; i < parts.length; i++) if (parts[i].type === "job" && parts[i].text) parts[i].text = fn(parts[i].text);
+  }
+  return { parts: parts, join: join, harvest: harvest, editJob: editJob, mapJob: mapJob };
 }
 
 function extractPay(s) {
@@ -916,9 +992,9 @@ function extractPay(s) {
     /\bpay\s?pal\b(?:\s*(@[\w.-]+))?/i,
     /\bapple\s?pay\b/i, /\bgoogle\s?pay\b/i,
     /\bchecks?\s+payable\s+to\s+([^.,;]+)/i,
-    /\bpay(?:s|ing|ment)?\s+(?:me\s+)?(?:by|with|via|through|in)\s+(cash|check|cheque|card|credit card|debit card|bank transfer|wire(?:\s+transfer)?|ach)\b/i,
+    /\bpay(?:s|ing|ment)?\s+(?:me\s+|us\s+)?(?:by|with|via|through|in)\s+(?:a\s+|an\s+|the\s+)?(cash|check|cheque|card|credit card|debit card|bank transfer|wire(?:\s+transfer)?|ach)\b/i,
     /\bpaid\s+(?:by|with|via|in)\s+(cash|check|cheque|card|credit card|debit card)\b/i,
-    /\b(?:in\s+|by\s+|with\s+)?(cash|check|cheque)\b/i
+    /\b(?:in\s+|by\s+|with\s+)?(cash|check(?!\s+(?:the|on|out|for|that|if|to|my|her|his|their|it|up|over|all)\b)|cheque)\b/i
   ];
   for (var pi = 0; pi < pays.length; pi++) {
     var pm = pays[pi].exec(s);
@@ -927,40 +1003,49 @@ function extractPay(s) {
     if (pi < 6) label = names[pi] + (pm[1] ? " " + pm[1].trim() : "");
     else if (pi === 6) label = "Check payable to " + pm[1].trim();
     else label = prettyPay(pm[1]);
-    return { label: label, rest: cutAt(s, pm) };
+    var rest0 = cutAt(s, pm);
+    if (pi < 7) {
+      var before = s.slice(0, pm.index).replace(/(?:(?:he|she|they|i|we|the\s+customer)(?:['’](?:s|ll|re|d))?\s+)?(?:(?:can|will|would|going\s+to|gonna)\s+)?(?:pay|pays|paying|paid)(?:\s+(?:me|us))?\s+(?:by|with|via|through|in|using)\s*(?:a\s+|an\s+)?$/i, " ");
+      rest0 = before + " " + s.slice(pm.index + pm[0].length);
+    }
+    return { label: label, rest: rest0 };
   }
   return { label: "", rest: s };
 }
 function extractAddress(s) {
   if (!s) return { addr: "", rest: s || "" };
-  var am = new RegExp("(?<![$\\d.,])\\b\\d{1,6}\\s+[A-Za-z0-9.'-]+(?:\\s+[A-Za-z0-9.'-]+){0,3}\\s+(?:" + STREET + ")(?![\\w])", "i").exec(s);
+  var am = new RegExp(ADDR_ANY, "i").exec(s);
   if (!am) return { addr: "", rest: s };
-  var addr = am[0], afterA = s.slice(am.index + am[0].length), used = 0, city = "";
-  var tail = new RegExp("^(?:\\s*,)?\\s*([A-Za-z][A-Za-z.'-]+(?:\\s+[A-Za-z][A-Za-z.'-]+){0,2})\\s*,?\\s+(" + STATE_ALT + ")\\s*,?\\s+(\\d{5}(?:-\\d{4})?)\\b", "i").exec(afterA);
-  if (tail) {
-    city = cityWords(tail[1]);
-    if (city) { addr += ", " + prettyCity(city) + ", " + prettyState(tail[2]) + " " + tail[3]; used = tail[0].length; }
-  }
+  var addr = am[0].replace(/[.\s]+$/, "").replace(/\b[a-z][a-z.']*\b/g, function (w) { return w.length === 1 ? w.toUpperCase() : capFirst(w); });
+  var afterA = s.slice(am.index + am[0].length), used = 0, tail, c;
+  var ZIP = "(\\d{5}(?:-\\d{4})?)", CITY = "([A-Za-z][A-Za-z.'-]+(?:\\s+[A-Za-z][A-Za-z.'-]+){0,2})";
+  var PFX = "(?:\\s*,\\s*|\\s+(?:and\\s+(?:it\\s+)?is\\s+in|and\\s+it['’]?s\\s+in|which\\s+is\\s+in|in)\\s+|\\s+)";
+  var PFXS = "(?:\\s*,\\s*|\\s+(?:and\\s+(?:it\\s+)?is\\s+in|and\\s+it['’]?s\\s+in|which\\s+is\\s+in|in)\\s+)";
+  function okCity(g) { var cw = cityWords(g); return cw.text && cw.text.toLowerCase() === g.trim().toLowerCase() ? cw.text : ""; }
+  // 1) city + state (name or abbreviation) + zip, commas optional
+  tail = new RegExp("^" + PFX + CITY + "\\s*,?\\s+(" + STATE_ALT + ")\\s*,?\\s+" + ZIP + "\\b", "i").exec(afterA);
+  if (tail && (c = okCity(tail[1]))) { addr += ", " + prettyCity(c) + ", " + prettyState(tail[2]) + " " + tail[3]; used = tail[0].length; }
+  // 2) just "UT 84000"
+  if (!used && (tail = /^\s*,?\s*([A-Z]{2})\s+(\d{5}(?:-\d{4})?)/.exec(afterA))) { addr += ", " + tail[1] + " " + tail[2]; used = tail[0].length; }
+  // 3) city + full state name, no zip
   if (!used) {
-    tail = /^\s*,?\s*([A-Z]{2})\s+(\d{5}(?:-\d{4})?)/.exec(afterA);
-    if (tail) { addr += ", " + tail[1] + " " + tail[2]; used = tail[0].length; }
+    tail = new RegExp("^" + PFX + CITY + "\\s*,?\\s+(" + STATE_FULL + ")\\b", "i").exec(afterA);
+    if (tail && (c = okCity(tail[1]))) { addr += ", " + prettyCity(c) + ", " + prettyState(tail[2]); used = tail[0].length; }
   }
+  // 4) city only, after a comma or "in"
   if (!used) {
-    tail = new RegExp("^\\s*(?:,\\s*|\\s+(?:and\\s+(?:it\\s+)?is\\s+in|and\\s+it'?s\\s+in|which\\s+is\\s+in|in)\\s+)([A-Za-z][A-Za-z.'-]+(?:\\s+[A-Za-z][A-Za-z.'-]+){0,2})(?:\\s*,?\\s+(" + STATE_ALT + ")\\s*,?\\s+(\\d{5}(?:-\\d{4})?))?", "i").exec(afterA);
+    tail = new RegExp("^" + PFXS + CITY, "i").exec(afterA);
     if (tail) {
-      city = cityWords(tail[1]);
-      if (city) {
-        addr += ", " + prettyCity(city);
-        if (tail[2] && tail[3]) addr += ", " + prettyState(tail[2]) + " " + tail[3];
-        used = tail[0].length;
-      }
+      var cw = cityWords(tail[1]);
+      if (cw.text) { addr += ", " + prettyCity(cw.text); used = tail[0].length - tail[1].length + cw.end; }
     }
   }
-  var rest = s.slice(0, am.index) + " " + afterA.slice(used);
+  var after2 = afterA.slice(used).replace(new RegExp(ADDR_TRAIL, "i"), " ");
+  var rest = s.slice(0, am.index) + " " + after2;
   return { addr: addr.replace(/\s+/g, " ").trim(), rest: rest };
 }
 function fieldStopRe() {
-  return /\b(?:and\s+)?(?:the\s+)?(?:address(?:\s+is)?|due\s+date(?:\s+is)?|\bdue\b|notes?(?:\s+is)?|e-?mails?(?:\s+is)?)\b|\blives\s+at\b|\blocated\s+at\b|\b(?:he['’]?s|she['’]?s|they['’]?re|he|she|they)\s+(?:can\s+|going\s+to\s+)?pay(?:s|ing)?\s+(?:with|by|via|in)|\bpay(?:s|ing|ment)?\s+(?:with|by|via|in)|\bpaid\s+(?:with|by|in)|\b(?:venmo|zelle|pay\s?pal|cash\s?app)\b/i;
+  return new RegExp("(?:" + [SEG_PAY.source, SEG_DUE.source, SEG_ADDR.source, SEG_NOTES.source].join(")|(?:") + ")", "i");
 }
 function takeSpokenEmail(chunk) {
   var t = String(chunk || "").replace(/\s+/g, " ").trim();
@@ -984,7 +1069,7 @@ function takeSpokenEmail(chunk) {
 }
 function extractSpokenEmail(s) {
   if (!s) return { email: "", rest: s || "" };
-  var key = /\b(?:and\s+)?(?:the\s+)?e-?mails?\s*(?:is|are|:)?\b/i, km = key.exec(s), em;
+  var key = /\b(?:and\s+)?(?:(?:the|her|his|their|customer['’]?s)\s+)?e-?mails?(?:\s+address)?\s*(?:is|are|:)?\b/i, km = key.exec(s), em;
   if (km) {
     var after = s.slice(km.index + km[0].length);
     var stop = fieldStopRe().exec(after);
@@ -998,7 +1083,7 @@ function extractSpokenEmail(s) {
 }
 function parseText(raw, today) {
   var out = { customerName: "", customerEmail: "", customerAddress: "", dueDate: "", taxRate: 0, paymentInstructions: "", notes: "", items: [] };
-  var src = " " + String(raw || "").replace(/[\u2018\u2019]/g, "\'").replace(/\s+/g, " ").trim() + " ";
+  var src = " " + normalizeNumberWords(String(raw || "").replace(/[\u2018\u2019]/g, "\'").replace(/\s+/g, " ").trim()) + " ";
   if (src.trim().length < 3) return out;
   var segs = splitFieldSegments(src);
 
@@ -1011,15 +1096,12 @@ function parseText(raw, today) {
   var emailRest = takeEmail(segs.join("email"));
   if (out.customerEmail) segs.harvest("email", emailRest);
   else {
-    emailRest = takeEmail(segs.join("job"));
-    if (out.customerEmail) segs.setJob(emailRest);
-    else {
-      ["pay", "due", "address", "notes"].forEach(function (k) {
-        if (out.customerEmail) return;
-        var r = takeEmail(segs.join(k));
-        if (out.customerEmail) segs.harvest(k, r);
-      });
-    }
+    segs.editJob(function (t) { var r = takeEmail(t); return out.customerEmail ? r : null; });
+    ["pay", "due", "address", "notes"].forEach(function (k) {
+      if (out.customerEmail) return;
+      var r = takeEmail(segs.join(k));
+      if (out.customerEmail) segs.harvest(k, r);
+    });
     segs.harvest("email", "");
   }
 
@@ -1036,40 +1118,38 @@ function parseText(raw, today) {
     segs.harvest("notes", noteRest);
   }
 
-  var dueSrc = segs.join("due").trim() ? segs.join("due") : segs.join("job");
-  var due = findDue(dueSrc, today);
-  if (!due && segs.join("due").trim()) due = findDue(src, today);
-  if (due) {
-    out.dueDate = due.iso;
-    if (segs.join("due").trim()) segs.harvest("due", cutAt(segs.join("due"), due.m));
-    else { segs.setJob(cutAt(segs.join("job"), due.m)); segs.harvest("due", ""); }
-  } else segs.harvest("due", segs.join("due"));
+  var dueText = segs.join("due"), due = null;
+  if (dueText.trim() && (due = findDue(dueText, today))) { out.dueDate = due.iso; segs.harvest("due", cutAt(dueText, due.m)); }
+  else {
+    segs.harvest("due", dueText);
+    segs.editJob(function (t) { var d = findDue(t, today); if (!d) return null; out.dueDate = d.iso; return cutAt(t, d.m); });
+    if (!out.dueDate && dueText.trim()) { var d2 = findDue(src, today); if (d2) out.dueDate = d2.iso; }
+  }
 
-  var taxSrc = segs.join("job");
-  var tm = /(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:sales\s*)?tax/i.exec(taxSrc) || /\btax(?:\s+of|\s+rate)?\s+(\d+(?:\.\d+)?)\s*(?:%|percent)/i.exec(taxSrc);
-  if (tm) { out.taxRate = Math.min(100, Math.max(0, parseFloat(tm[1]) || 0)); segs.setJob(cutAt(taxSrc, tm)); }
+  segs.editJob(function (t) {
+    var tm = /(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:sales\s*)?tax/i.exec(t) || /\btax(?:\s+of|\s+rate)?\s+(\d+(?:\.\d+)?)\s*(?:%|percent)/i.exec(t);
+    if (!tm) return null;
+    out.taxRate = Math.min(100, Math.max(0, parseFloat(tm[1]) || 0));
+    return cutAt(t, tm);
+  });
 
   var pay = extractPay(segs.join("pay"));
   if (pay.label) { out.paymentInstructions = pay.label; segs.harvest("pay", pay.rest); }
-  if (!out.paymentInstructions) {
-    pay = extractPay(segs.join("job"));
-    if (pay.label) { out.paymentInstructions = pay.label; segs.setJob(pay.rest); }
-  }
-  segs.setJob(segs.join("job").replace(/\b(?:she|he|they|the customer|customer)\s+can(?:\s+pay(?:\s+me)?)?\b/i, " ").replace(/\b(?:he['’]?s|she['’]?s|they['’]?re)\s+(?:going\s+to\s+)?pay(?:s|ing|ment)?\b/i, " "));
+  else segs.editJob(function (t) { var pr = extractPay(t); if (!pr.label) return null; out.paymentInstructions = pr.label; return pr.rest; });
+  segs.mapJob(function (t) { return t.replace(/\b(?:she|he|they|the customer|customer)\s+can(?:\s+pay(?:\s+me)?)?\b/i, " ").replace(/\b(?:he['’]?s|she['’]?s|they['’]?re)\s+(?:going\s+to\s+)?pay(?:s|ing|ment)?\b/i, " "); });
 
   var ad = extractAddress(segs.join("address"));
   if (ad.addr) { out.customerAddress = ad.addr; segs.harvest("address", ad.rest); }
-  if (!out.customerAddress) {
-    ad = extractAddress(segs.join("job"));
-    if (ad.addr) { out.customerAddress = ad.addr; segs.setJob(ad.rest); }
-  }
-  segs.setJob(segs.join("job").replace(/\b(?:her|his|their)?\s*address is\b|\blives at\b|\blocated at\b/i, " "));
+  else segs.editJob(function (t) { var x = extractAddress(t); if (!x.addr) return null; out.customerAddress = x.addr; return x.rest; });
+  segs.mapJob(function (t) { return t.replace(/\b(?:her|his|their)?\s*address is\b|\blives at\b|\blocated at\b/i, " "); });
+  if (!out.dueDate) segs.editJob(function (t) { var d = findDue(t, today); if (!d) return null; out.dueDate = d.iso; return cutAt(t, d.m); });
 
   var w = segs.join("job");
 
   // customer name
-  var CAP = "[A-Z][a-z'’-]+", CAPRUN = CAP + "(?:\\s+" + CAP + "){0,2}";
+  var CAP = "(?:O['’][A-Z][a-z]+|[A-Z][a-z]+(?:[A-Z][a-z]+)?(?:['’-][A-Za-z]+)*)", CAPRUN = CAP + "(?:\\s+" + CAP + "){0,2}";
   function okName(s) { var ws = s.split(/\s+/); return ws.length > 0 && !ws.some(function (x) { return NOT_NAMES.test(x); }); }
+  function okNameStart(s) { return !s.split(/\s+/).some(function (x) { return NAME_RESERVED.test(x); }); }
   function setName(s, match) { out.customerName = s.split(/\s+/).map(capFirst).join(" "); w = cutAt(w, match); }
   var nmM;
   if ((nmM = new RegExp("\\b(?:[Ii]nvoice\\s+for|[Bb]ill\\s+to|[Bb]ill|[Cc]ustomer\\s+(?:is|named)|[Cc]ustomer|[Nn]amed|[Ff]or|[Cc]harge)\\s+(" + CAPRUN + ")\\b").exec(w)) && okName(nmM[1])) setName(nmM[1], nmM);
@@ -1077,14 +1157,17 @@ function parseText(raw, today) {
   else if ((nmM = new RegExp("^\\s*(?:(?:[Ii]nvoice|[Bb]ill|[Cc]harge)\\s+)?(" + CAPRUN + ")(?=\\s*(?:,|\\$|\\d|\\bowes?\\b|\\bneeds?\\b|\\bwants?\\b|\\bpaid\\b|\\bis\\b|\\bfor\\b|\\bdid\\b|$))").exec(w)) && okName(nmM[1])) setName(nmM[1], nmM);
   else if ((nmM = /^\s*([a-z][a-z'’-]+)(?:\s+([a-z][a-z'’-]+))?\s*(?=,|\bowes?\b|\bneeds?\b|\bwants?\b|\bpaid\b)/i.exec(w)) && !LOWER_STOP.test(nmM[1]) && !(nmM[2] && LOWER_STOP.test(nmM[2])) && (nmM[2] || /^\s*[A-Za-z'’-]+\s*,/.test(w)) && !/\d/.test(nmM[0])) setName((nmM[1] + (nmM[2] ? " " + nmM[2] : "")).trim(), nmM);
   else if ((nmM = new RegExp("\\b(" + CAP + "\\s+" + CAP + ")\\b").exec(w)) && okName(nmM[1])) setName(nmM[1], nmM);
+  else if ((nmM = new RegExp("^\\s*(" + CAP + "\\s+" + CAP + ")\\b").exec(w)) && okNameStart(nmM[1])) setName(nmM[1], nmM);
+  else if ((nmM = new RegExp("^\\s*(" + CAP + ")\\s+(?=(?:I|we|she|he|they)\\b)").exec(w)) && okNameStart(nmM[1])) setName(nmM[1], nmM);
 
   // line items
   var re = moneyRe(), toks = [], t, text = w;
   while ((t = re.exec(w)) !== null) {
-    var tok = { i: t.index, len: t[0].length, qty: 1, cents: 0, labor: false };
-    if (t[1] != null) { tok.qty = parseFloat(t[1]) || 1; tok.cents = toCents(t[2]); tok.labor = true; }
-    else if (t[3] != null) { tok.qty = parseFloat(t[3]) || 1; tok.cents = toCents(t[4]); }
-    else tok.cents = toCents(t[5] || t[6] || t[7]);
+    var tok = { i: t.index, len: t[0].length, qty: 1, cents: 0, labor: false }, g = t.groups;
+    if (g.qa != null) { tok.qty = parseFloat(g.qa) || 1; tok.cents = toCents(g.ra); tok.labor = true; }
+    else if (g.qb != null) { tok.qty = parseFloat(g.qb) || 1; tok.cents = toCents(g.rb); tok.labor = true; tok.hint = g.ofx ? g.ofx.trim() : ""; }
+    else if (g.qc != null) { tok.qty = parseFloat(g.qc) || 1; tok.cents = toCents(g.rc); }
+    else tok.cents = toCents(g.rd || g.re || g.rf);
     if (tok.cents > 0 || tok.qty) toks.push(tok);
   }
   if (toks.length) {
@@ -1096,7 +1179,11 @@ function parseText(raw, today) {
     clauses.forEach(function (c) {
       var ids = []; c.replace(/\u0001(\d+)\u0001/g, function (_, n) { ids.push(+n); return _; });
       if (ids.length === 0) { var od = cleanDesc(c); if (od) entries.push({ orphan: od }); return; }
-      if (ids.length === 1) { entries.push({ tok: toks[ids[0]], desc: cleanDesc(c) }); return; }
+      if (ids.length === 1) {
+        var mk = "\u0001" + ids[0] + "\u0001", at = c.indexOf(mk);
+        entries.push({ tok: toks[ids[0]], desc: cleanDesc(c.slice(0, at)) || cleanDesc(toks[ids[0]].hint || "") || cleanDesc(c.slice(at + mk.length)) });
+        return;
+      }
       var parts = c.split(/\u0001\d+\u0001/), beforeStyle = cleanDesc(parts[0]) !== "";
       ids.forEach(function (id, j) { entries.push({ tok: toks[id], desc: cleanDesc(beforeStyle ? parts[j] : parts[j + 1]) }); });
     });
@@ -1106,8 +1193,16 @@ function parseText(raw, today) {
       if (p && p.orphan && !p.used) { e.desc = p.orphan; p.used = true; }
       else if (n && n.orphan && !n.used) { e.desc = n.orphan; n.used = true; }
     });
-    entries.forEach(function (e) {
-      if (!e.tok) return;
+    var made = entries.filter(function (e) { return e.tok; });
+    made = made.filter(function (e) {
+      if (e.tok.labor || e.tok.qty !== 1) return true;
+      var twin = null;
+      made.forEach(function (o) { if (o !== e && o.tok.labor && o.tok.qty >= 2 && Math.round(o.tok.qty * o.tok.cents) === e.tok.cents) twin = o; });
+      if (!twin) return true;
+      if (e.desc && !twin.desc) twin.desc = e.desc;
+      return false;
+    });
+    made.forEach(function (e) {
       out.items.push({ description: e.desc || (e.tok.labor ? "Labor" : "Work"), quantity: e.tok.qty, unitPriceCents: e.tok.cents });
     });
   } else {
