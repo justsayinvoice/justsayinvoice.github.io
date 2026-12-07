@@ -800,13 +800,15 @@ function moneyRe() {
   return /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:at|@|x|×)\s*\$?\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*(?:an hour|per hour|\/\s*(?:hr|hour)|hourly|each))?|(\d+(?:\.\d+)?)\s*(?:x|×|@|at)\s*\$\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*each)?|\b(?:owes?(?:\s+me)?|charged?|price(?:\s+is)?|total(?:\s+is)?|costs?|comes?\s+to|came\s+to)\s+\$?\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*(?:dollars?|bucks))?|\$\s*(\d[\d,]*(?:\.\d{1,2})?)|(?<![\w.$])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars?|bucks)\b/gi;
 }
 function cleanDesc(s) {
-  var d = s.replace(/\u0001\d+\u0001/g, " ").replace(/[^A-Za-z0-9 '&\/%-]/g, " ").replace(/\s+/g, " ").trim();
+  var d = s.replace(/\u0001\d+\u0001/g, " ").replace(/[\u2018\u2019]/g, "'").replace(/[^A-Za-z0-9 '&\/%-]/g, " ").replace(/\s+/g, " ").trim();
   d = d.replace(/\bfor\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b/gi, " ");
   d = d.replace(/\b(?:he'?s|she'?s|they'?re)\s+going\s+to\b/gi, " ");
+  d = d.replace(/\b(?:he'?s|she'?s|they'?re)\b/gi, " ");
   d = d.replace(/\b(?:email|address|due(?:\s+date)?)\s+is\b/gi, " ");
+  d = d.replace(/\b(?:email|address|notes?)\b/gi, " ");
   d = d.replace(/\s+/g, " ").trim();
   var lead = /^(?:and|for|of|the|a|an|plus|then|also|it|was|is|that|owes?|owed|me|charged?|charge|charging|total|price|cost|costs|about|only|just|she|he|they|we|i|my|our|invoice|bill|billed|please|to|at|on|each|per|can|pay|paid|due)\s+/i;
-  var trail = /\s+(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|can|pay|paid|owes?)$/i;
+  var trail = /\s+(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|we|can|pay|paid|owes?)$/i;
   for (var i = 0; i < 8; i++) { var b = d; d = d.replace(lead, "").replace(trail, ""); if (d === b) break; }
   if (/^(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|can|pay|owes?|total|price|due|paid)$/i.test(d)) d = "";
   if (d.length > 90) d = d.slice(0, 90).trim();
@@ -851,7 +853,7 @@ function cityWords(s) {
   return keep.join(" ");
 }
 /* field-keyword segmentation */
-var SEG_PAY = /\b(?:and\s+)?(?:(?:he'?s|she'?s|they'?re|he|she|they|the\s+customer)\s+)?(?:can\s+|going\s+to\s+)?pay(?:s|ing|ment)?\s+(?:me\s+)?(?:by|with|via|through|in)|\b(?:he'?s|she'?s|they'?re|he|she|they)\s+going\s+to\s+pay|\b(?:she|he|they|the\s+customer)\s+can\s+pay|\bpaid\s+(?:by|with|via|in)?\s*(?:cash|check|cheque|card)|\bchecks?\s+payable\s+to|\b(?:venmo|zelle|pay\s?pal|cash\s?app|apple\s?pay|google\s?pay)\b/gi;
+var SEG_PAY = /\b(?:and\s+)?(?:(?:he['’]?s|she['’]?s|they['’]?re|he|she|they|the\s+customer)\s+)?(?:can\s+|going\s+to\s+)?pay(?:s|ing|ment)?\s+(?:me\s+)?(?:by|with|via|through|in)|\b(?:he['’]?s|she['’]?s|they['’]?re|he|she|they)\s+going\s+to\s+pay|\b(?:she|he|they|the\s+customer)\s+can\s+pay|\bpaid\s+(?:by|with|via|in)?\s*(?:cash|check|cheque|card)|\bchecks?\s+payable\s+to|\b(?:venmo|zelle|pay\s?pal|cash\s?app|apple\s?pay|google\s?pay)\b/gi;
 var SEG_DUE = /\b(?:and\s+)?(?:the\s+)?due\s+date(?:\s+is)?|\bdue\s+(?:in|on|upon|by|today|tomorrow|immediately|within)|\bdue\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\bdue\s+(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)|\bdue\s+\d|\bnet\s*\d+|\b(?:in|within)\s+(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(?:days?|weeks?|months?)\b|\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(?:days?|weeks?|months?)\s+(?:from\s+now|out)\b/gi;
 var SEG_EMAIL = /\b(?:and\s+)?(?:the\s+)?e-?mails?\s*(?:is|are|:)?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
 var SEG_ADDR = new RegExp("\\b(?:and\\s+)?(?:(?:her|his|their|the|customer(?:'s)?)\\s+)?address(?:\\s+is)?\\b|\\blives\\s+at\\b|\\blocated\\s+at\\b|(?<![$\\d.,])\\b\\d{1,6}\\s+[A-Za-z0-9.'-]+(?:\\s+[A-Za-z0-9.'-]+){0,3}\\s+(?:" + STREET + ")(?![\\w])", "gi");
@@ -957,16 +959,53 @@ function extractAddress(s) {
   var rest = s.slice(0, am.index) + " " + afterA.slice(used);
   return { addr: addr.replace(/\s+/g, " ").trim(), rest: rest };
 }
+function fieldStopRe() {
+  return /\b(?:and\s+)?(?:the\s+)?(?:address(?:\s+is)?|due\s+date(?:\s+is)?|\bdue\b|notes?(?:\s+is)?|e-?mails?(?:\s+is)?)\b|\blives\s+at\b|\blocated\s+at\b|\b(?:he['’]?s|she['’]?s|they['’]?re|he|she|they)\s+(?:can\s+|going\s+to\s+)?pay(?:s|ing)?\s+(?:with|by|via|in)|\bpay(?:s|ing|ment)?\s+(?:with|by|via|in)|\bpaid\s+(?:with|by|in)|\b(?:venmo|zelle|pay\s?pal|cash\s?app)\b/i;
+}
+function takeSpokenEmail(chunk) {
+  var t = String(chunk || "").replace(/\s+/g, " ").trim();
+  if (!t) return { email: "", rest: chunk || "" };
+  var words = t.split(/\s+/), acc = "";
+  for (var i = 0; i < words.length; i++) {
+    var lw = words[i].toLowerCase();
+    if (/^(?:underscore|underline)$/.test(lw)) acc += "_";
+    else if (/^(?:hyphen|dash|minus)$/.test(lw)) acc += "-";
+    else if (lw === "plus") acc += "+";
+    else if (/^(?:dot|period|point)$/.test(lw)) acc += ".";
+    else if (lw === "at") acc += "@";
+    else acc += words[i];
+    acc = acc.replace(/\s*([@._+\-])\s*/g, "$1");
+    var cand = acc.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+    if (/^[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z]{2,24})+$/.test(cand)) return { email: cand, rest: words.slice(i + 1).join(" ") };
+  }
+  var em = EMAIL_RE.exec(chunk);
+  if (em) return { email: em[0].toLowerCase(), rest: (chunk.slice(0, em.index) + " " + chunk.slice(em.index + em[0].length)).trim() };
+  return { email: "", rest: chunk };
+}
+function extractSpokenEmail(s) {
+  if (!s) return { email: "", rest: s || "" };
+  var key = /\b(?:and\s+)?(?:the\s+)?e-?mails?\s*(?:is|are|:)?\b/i, km = key.exec(s), em;
+  if (km) {
+    var after = s.slice(km.index + km[0].length);
+    var stop = fieldStopRe().exec(after);
+    var chunk = stop ? after.slice(0, stop.index) : after;
+    var got = takeSpokenEmail(chunk);
+    if (got.email) return { email: got.email, rest: s.slice(0, km.index) + " " + got.rest + " " + (stop ? after.slice(stop.index) : "") };
+  }
+  em = EMAIL_RE.exec(s);
+  if (em) return { email: em[0].toLowerCase(), rest: cutAt(s, em) };
+  return { email: "", rest: s };
+}
 function parseText(raw, today) {
   var out = { customerName: "", customerEmail: "", customerAddress: "", dueDate: "", taxRate: 0, paymentInstructions: "", notes: "", items: [] };
-  var src = " " + String(raw || "").replace(/\s+/g, " ").trim() + " ";
+  var src = " " + String(raw || "").replace(/[\u2018\u2019]/g, "\'").replace(/\s+/g, " ").trim() + " ";
   if (src.trim().length < 3) return out;
   var segs = splitFieldSegments(src);
 
   function takeEmail(s) {
     if (!s || out.customerEmail) return s;
-    var em = EMAIL_RE.exec(s);
-    if (em) { out.customerEmail = em[0]; return cutAt(s, em); }
+    var got = extractSpokenEmail(s);
+    if (got.email) { out.customerEmail = got.email; return got.rest; }
     return s;
   }
   var emailRest = takeEmail(segs.join("email"));
@@ -1016,7 +1055,7 @@ function parseText(raw, today) {
     pay = extractPay(segs.join("job"));
     if (pay.label) { out.paymentInstructions = pay.label; segs.setJob(pay.rest); }
   }
-  segs.setJob(segs.join("job").replace(/\b(?:she|he|they|the customer|customer)\s+can(?:\s+pay(?:\s+me)?)?\b/i, " "));
+  segs.setJob(segs.join("job").replace(/\b(?:she|he|they|the customer|customer)\s+can(?:\s+pay(?:\s+me)?)?\b/i, " ").replace(/\b(?:he['’]?s|she['’]?s|they['’]?re)\s+(?:going\s+to\s+)?pay(?:s|ing|ment)?\b/i, " "));
 
   var ad = extractAddress(segs.join("address"));
   if (ad.addr) { out.customerAddress = ad.addr; segs.harvest("address", ad.rest); }
