@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Say or type one sentence like 'Sarah, $150 cleaning, Venmo, due in 2 weeks' and get a finished invoice. Free beta for solo trades. Your invoices stay on your phone.">
+<meta name="theme-color" content="#E24A16">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JustSayInvoice">
+<meta property="og:title" content="JustSayInvoice - say the job, get the invoice">
+<meta property="og:description" content="Say or type one sentence like 'Sarah, $150 cleaning, Venmo, due in 2 weeks' and get a finished invoice. Free beta for solo trades. Your invoices stay on your phone.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JustSayInvoice logo: a microphone, with the words Say the job. Get the invoice.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JustSayInvoice - say the job, get the invoice">
+<meta name="twitter:description" content="Say or type one sentence like 'Sarah, $150 cleaning, Venmo, due in 2 weeks' and get a finished invoice. Free beta for solo trades. Your invoices stay on your phone.">
+<meta name="twitter:image" content="og.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iI0UyNEExNiIvPjxyZWN0IHg9IjE5OCIgeT0iOTYiIHdpZHRoPSIxMTYiIGhlaWdodD0iMTk2IiByeD0iNTgiIGZpbGw9IiNGRkZERkIiLz48cGF0aCBkPSJNMTQ2IDI1MmMwIDYwIDQ4IDEwOCAxMTAgMTA4czExMC00OCAxMTAtMTA4TTI1NiAzNjB2NTZNMjAwIDQxNmgxMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkRGQiIgc3Ryb2tlLXdpZHRoPSIyOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JustSayInvoice - say the job, get the invoice (free beta)</title>
+<style>
+:root{
+  --bg:#F3EFE8;
+  --bg-accent:rgba(255,90,31,.10);
+  --bg-warm:rgba(255,214,160,.28);
+  --surface:#FFFCF7;
+  --surface-alt:#EBE4D8;
+  --text:#161310;
+  --dim:#4E4841;
+  --border:#E0D8CC;
+  --hairline:rgba(22,19,16,.08);
+  --ink:#14110E;
+  --ink-text:#F6F1EA;
+  --accent:#E24A16;
+  --accent-deep:#B12E0C;
+  --accent-text:#FFFDFB;
+  --accent-soft:#FDE4D8;
+  --accent-ring:rgba(226,74,22,.35);
+  --paid:#0F6B45;
+  --paid-bg:#D9F3E6;
+  --unpaid:#8A4508;
+  --unpaid-bg:#FCE9C8;
+  --overdue:#C01B1B;
+  --overdue-bg:#FDE0DC;
+  --red:#C01B1B;
+  --red-bg:#FDE0DC;
+  --amber:#8A4508;
+  --amber-bg:#FCE9C8;
+  --teal-bg:#D9F3E6; /* kept for existing class names; used as "paid" wash */
+  --shadow:0 1px 2px rgba(20,17,14,.04), 0 12px 32px rgba(20,17,14,.07);
+  --shadow-fab:0 8px 28px rgba(20,17,14,.22);
+  --focus:#B12E0C;
+  --glass:rgba(243,239,232,.78);
+  --radius-xl:18px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Segoe UI Variable Text","Helvetica Neue",Roboto,"Noto Sans",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0C0B0A;
+  --bg-accent:rgba(255,122,58,.14);
+  --bg-warm:rgba(80,40,16,.35);
+  --surface:#1A1815;
+  --surface-alt:#24211C;
+  --text:#F4EFE6;
+  --dim:#B4ABA0;
+  --border:#2E2A24;
+  --hairline:rgba(244,239,230,.08);
+  --ink:#F4EFE6;
+  --ink-text:#14110E;
+  --accent:#FF7A3A;
+  --accent-deep:#FF8A52;
+  --accent-text:#1A0A00;
+  --accent-soft:#3A2016;
+  --accent-ring:rgba(255,122,58,.45);
+  --paid:#3DDC97;
+  --paid-bg:#123326;
+  --unpaid:#F5B54A;
+  --unpaid-bg:#3A2A10;
+  --overdue:#FF8A80;
+  --overdue-bg:#3B1210;
+  --red:#FF8A80;
+  --red-bg:#3B1210;
+  --amber:#F5B54A;
+  --amber-bg:#3A2A10;
+  --teal-bg:#123326;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.35);
+  --shadow-fab:0 10px 28px rgba(0,0,0,.5);
+  --focus:#FF8A52;
+  --glass:rgba(12,11,10,.72);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  color:var(--text);
+  font:16px/1.45 var(--font);
+  background:
+    radial-gradient(900px 420px at 100% -8%, var(--bg-accent), transparent 58%),
+    radial-gradient(700px 380px at -8% 0%, var(--bg-warm), transparent 52%),
+    var(--bg);
+  background-attachment:fixed;
+  min-height:100dvh;
+}
+h1,h2,h3{font-family:var(--font);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.serif,.paper .serif,.paper h2,.p-biz{
+  font-family:var(--font);letter-spacing:-.03em;font-weight:750;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tabular{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+[hidden]{display:none!important}
+.ico{width:1.15em;height:1.15em;flex:none;display:block}
+
+/* ----- top bar ----- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border-bottom:1px solid var(--hairline);
+  padding-top:env(safe-area-inset-top);
+}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px}
+.brand{
+  margin-right:auto;display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:6px 8px 6px 2px;
+  font-weight:750;font-size:17px;letter-spacing:-.03em;
+}
+.brand .mark{
+  width:22px;height:22px;border-radius:7px;
+  background:var(--accent);color:var(--accent-text);
+  display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:0;
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.brand .sub{font-weight:550;opacity:.55;padding-left:1px}
+.brand .mark{background:none;box-shadow:none;border-radius:7px;overflow:hidden}
+.brand .mark svg{width:22px;height:22px;display:block}
+.brand .beta{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-deep);background:var(--accent-soft);border-radius:999px;padding:2px 7px;margin-left:2px}
+.site-foot{max-width:1120px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--dim);line-height:1.5}
+.site-foot a,.site-foot button.linklike{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:10px 6px;min-height:44px;cursor:pointer}
+@media(min-width:1000px){.site-foot{padding-bottom:32px}}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 64px;outline:none}
+main.has-bar{padding-bottom:120px}
+@media(min-width:1000px){main.has-bar{padding-bottom:64px}}
+
+/* ----- buttons ----- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:8px 16px;border-radius:999px;
+  font-weight:650;font-size:15px;letter-spacing:-.01em;
+  border:1px solid transparent;text-decoration:none;white-space:nowrap;
+  transition:transform .16s ease, background .16s ease, box-shadow .16s ease, color .16s ease, border-color .16s ease, opacity .16s ease;
+}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn-primary{background:var(--ink);color:var(--ink-text);box-shadow:0 1px 0 rgba(255,255,255,.12) inset, 0 6px 16px rgba(20,17,14,.16)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn-primary:disabled{opacity:.45;box-shadow:none;transform:none}
+.btn-accent{background:var(--accent-deep);color:var(--accent-text);box-shadow:0 6px 16px var(--accent-ring)}
+.btn-accent:hover:not(:disabled){filter:brightness(1.08)}
+.btn-accent:disabled{background:var(--surface-alt);color:var(--dim);box-shadow:none;transform:none;opacity:1;cursor:default}
+.btn-ghost{background:var(--surface);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover:not(:disabled){background:var(--surface-alt)}
+.btn-tonal,.btn-soft{background:var(--accent-soft);color:var(--accent-deep);border-color:transparent}
+.btn-soft{background:transparent;color:var(--accent-deep)}
+.btn-soft:hover:not(:disabled){background:var(--accent-soft)}
+.btn-tonal:hover:not(:disabled){filter:brightness(.97)}
+.btn-ink{background:var(--ink);color:var(--ink-text)}
+.btn-danger{color:var(--red);background:transparent}
+.btn-danger:hover:not(:disabled){background:var(--red-bg)}
+.btn-danger-solid{background:var(--red);color:#fff}
+.btn-sm{min-height:40px;padding:6px 13px;font-size:14px}
+.btn.active{background:var(--accent-soft);color:var(--accent-deep)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 3px var(--accent-soft)}
+#nav-business{padding-inline:14px}
+
+#nav-business .nav-lbl{display:inline}
+@media (max-width:640px){
+  .topbar-inner{padding:8px 12px;gap:6px}
+  .brand{font-size:16px;padding:6px 4px 6px 0;min-width:0}
+  .brand{font-size:15px;gap:6px}
+  .brand .beta{display:none}
+  #nav-business{width:44px;padding:0;position:relative;flex:none}
+  #nav-business .nav-lbl,#nav-business .dot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #nav-business .ico{margin:0}
+  [data-act=new].btn-primary{flex:none;padding:8px 12px}
+}
+
+
+/* ----- forms ----- */
+.input{
+  width:100%;min-height:48px;border-radius:14px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  padding:12px 14px;font:inherit;font-size:16px;
+  transition:border-color .16s ease, box-shadow .16s ease;
+}
+textarea.input{resize:vertical;min-height:88px;line-height:1.45}
+.input::placeholder{color:var(--dim);opacity:.7}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
+.input[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 25%,transparent)}
+.label{display:block;font-size:13px;font-weight:650;margin-bottom:6px;letter-spacing:-.01em}
+.opt{font-weight:500;color:var(--dim)}
+.hint{font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.5}
+.field-msg{font-size:13px;color:var(--red);margin:4px 0 0}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:520px){.grid2{grid-template-columns:1fr 1fr}}
+.stack{display:flex;flex-direction:column;gap:28px}
+.col{display:flex;flex-direction:column;gap:12px}
+.section-title{font-size:15px;font-weight:700;margin:0 0 12px;padding:0;border:0;letter-spacing:-.02em;color:var(--dim);text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+.page-title{font-size:30px;margin:2px 0 6px;letter-spacing:-.04em}
+@media(min-width:640px){.page-title{font-size:34px}}
+.page-sub{color:var(--dim);margin:0 0 20px;font-size:15px}
+
+.alert{border-radius:14px;padding:10px 14px;font-size:14px;font-weight:550}
+.alert-err{background:var(--red-bg);color:var(--red)}
+.alert-warn{background:var(--unpaid-bg);color:var(--unpaid)}
+.alert-ok{background:var(--paid-bg);color:var(--paid)}
+.banner{max-width:1120px;margin:10px auto 0;padding:0 16px}
+.note-card{border:1px solid var(--hairline);background:var(--surface);border-radius:var(--radius-xl);padding:14px 16px;font-size:14px;box-shadow:var(--shadow)}
+
+/* ----- list ----- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.stat{
+  border:1px solid var(--hairline);background:color-mix(in srgb,var(--surface) 80%, transparent);
+  border-radius:16px;padding:12px 10px 12px 14px;
+  backdrop-filter:blur(8px);
+}
+.stat .k{margin:0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--dim)}
+.stat .v{margin:6px 0 0;font-size:18px;font-weight:750;letter-spacing:-.03em;overflow-wrap:anywhere}
+.stat .s{margin:2px 0 0;font-size:12px;color:var(--dim)}
+@media(min-width:640px){.stat{padding:16px}.stat .v{font-size:26px}}
+.v.red{color:var(--overdue)}.v.teal{color:var(--paid)}
+.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.chips{
+  display:flex;width:100%;
+  background:var(--surface-alt);border:0;border-radius:999px;padding:3px;
+}
+@media(min-width:800px){
+  .filters{flex-direction:row;align-items:center;gap:12px}
+  .chips{width:auto;flex:1 1 55%;max-width:520px}
+  .search{flex:1 1 40%;min-width:220px}
+}
+.chip{
+  flex:1;min-height:38px;padding:6px 8px;border-radius:999px;
+  font-size:13px;font-weight:650;text-transform:capitalize;white-space:nowrap;
+  color:var(--dim);transition:background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--ink-text);box-shadow:0 1px 2px rgba(20,17,14,.2)}
+.search{flex:1;min-width:180px}
+.inv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.inv-row{
+  border:1px solid var(--hairline);background:var(--surface);
+  border-radius:20px;padding:14px 16px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:8px 12px;align-items:center;
+  box-shadow:0 1px 2px rgba(20,17,14,.04);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.inv-row:hover{box-shadow:var(--shadow)}
+.inv-open{text-align:left;min-width:0;width:100%;white-space:normal;min-height:44px;display:block}
+.inv-open .who{font-weight:700;font-size:16px;letter-spacing:-.02em;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-open .meta{display:block;font-size:13px;color:var(--dim);overflow-wrap:anywhere;margin-top:2px}
+.inv-right{text-align:right}
+.inv-right .amt{margin:0;font-weight:750;font-size:18px;letter-spacing:-.03em}
+.inv-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+@media(min-width:640px){.inv-row{grid-template-columns:minmax(0,1fr) auto auto}.inv-actions{grid-column:auto}}
+.pill{display:inline-block;font-size:10px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.pill.paid{background:var(--paid-bg);color:var(--paid)}
+.pill.unpaid{background:var(--unpaid-bg);color:var(--unpaid)}
+.pill.overdue{background:var(--overdue-bg);color:var(--overdue)}
+.empty{border:1px dashed var(--border);background:color-mix(in srgb,var(--surface) 70%,transparent);border-radius:24px;padding:48px 22px;text-align:center}
+.empty h2{margin:0;font-size:24px;letter-spacing:-.03em}
+.empty p{margin:8px auto 0;color:var(--dim);max-width:380px}
+.draft-card,.hint-card{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  border-radius:20px;padding:14px 16px;margin-bottom:16px;
+}
+.draft-card{border:1px solid var(--unpaid);background:var(--unpaid-bg);color:var(--text)}
+.hint-card{border:1px solid var(--hairline);background:var(--surface);box-shadow:var(--shadow)}
+.hint-card .hint-copy{flex:1;min-width:180px}
+.hint-card strong{display:block;font-size:16px;letter-spacing:-.02em;margin-bottom:2px}
+.foot-note{margin-top:28px;font-size:13px;color:var(--dim);text-align:center;line-height:1.55}
+
+/* ----- form layout ----- */
+.form-layout{display:block}
+@media(min-width:1000px){
+  .form-layout{display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:36px;align-items:start}
+  .preview-col{position:sticky;top:80px}
+}
+.preview-col{margin-top:36px}
+@media(min-width:1000px){.preview-col{margin-top:0}}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--dim);margin:0 0 8px}
+
+/* ----- voice hero ----- */
+.voice-hero{
+  text-align:center;
+  padding:8px 4px 20px;
+}
+.voice-prompt{
+  margin:0 auto 6px;max-width:22rem;
+  font-size:22px;font-weight:750;letter-spacing:-.04em;line-height:1.2;
+}
+@media(min-width:640px){.voice-prompt{font-size:26px}}
+.voice-ex{
+  margin:0 auto 22px;max-width:26rem;min-height:3.2em;
+  font-size:14px;color:var(--dim);line-height:1.45;
+  transition:opacity .45s ease;
+}
+.voice-ex.is-swap{opacity:0}
+.voice-fallback{
+  margin:0 auto 16px;max-width:26rem;
+  padding:12px 14px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--hairline);
+  font-size:14px;color:var(--dim);text-align:left;
+}
+.mic-hero{
+  --mic-size:136px;
+  position:relative;z-index:1;
+  width:var(--mic-size);height:var(--mic-size);margin:0 auto;
+  border-radius:50%;
+  background:var(--ink);color:var(--ink-text);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  box-shadow:var(--shadow-fab), 0 0 0 8px var(--accent-soft);
+  transition:transform .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.mic-hero .ico{width:44px;height:44px}
+.mic-hero .mic-lab{position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);width:max-content;max-width:80vw;font-size:13px;font-weight:650;color:var(--dim);letter-spacing:-.01em}
+.mic-hero::before,.mic-hero::after{
+  content:"";position:absolute;inset:-14px;border-radius:50%;
+  border:2px solid var(--accent);opacity:0;pointer-events:none;
+}
+.mic-hero:hover{transform:scale(1.04)}
+.mic-hero:active{transform:scale(.96)}
+.mic-hero.mic-on{
+  background:var(--accent);color:var(--accent-text);
+  box-shadow:0 12px 36px var(--accent-ring), 0 0 0 8px var(--accent-soft);
+}
+.mic-hero.mic-on::before{animation:micring 1.6s ease-out infinite}
+.mic-hero.mic-on::after{animation:micring 1.6s ease-out .5s infinite}
+.voice-hero.is-listening .voice-prompt{color:var(--accent-deep)}
+@keyframes micring{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+@media(max-width:359px){.mic-hero{--mic-size:116px}.mic-hero .ico{width:38px;height:38px}}
+.transcript-wrap{margin:52px auto 0;max-width:36rem;text-align:left}
+.transcript-wrap .label{display:flex;justify-content:space-between;align-items:baseline}
+.input.transcript{
+  min-height:108px;border-radius:16px;
+  background:var(--surface);box-shadow:0 1px 2px rgba(20,17,14,.04);
+}
+.voice-hero.is-listening .input.transcript{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
+.qf-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:flex-start}
+.qf-actions .btn-primary{min-width:160px}
+.listen{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent-deep);font-weight:650;font-size:14px;margin:10px 0 0}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.checklist{margin-top:14px;background:var(--surface);border:1px solid var(--hairline);border-radius:16px;padding:12px 14px;text-align:left}
+.cl-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.cl-head .n{color:var(--accent-deep)}
+.bar{height:5px;border-radius:9px;background:var(--surface-alt);margin:8px 0 10px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:9px;transition:width .35s ease}
+.cl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
+.cl li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.cl li.done{color:var(--text);font-weight:650}
+.cl .ring{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex:none;display:grid;place-items:center;font-size:11px}
+.cl li.done .ring{background:var(--paid);border-color:var(--paid);color:#fff}
+.qf-msg{font-size:14px;margin:8px 0 0;text-align:left}
+.qf-msg.ok{color:var(--paid);font-weight:650}
+.qf-msg.err{color:var(--red)}
+.type-fallback{padding-top:8px}
+
+.item-card{border:1px solid var(--hairline);background:var(--surface);border-radius:16px;padding:12px}
+.item-top{display:flex;gap:8px;align-items:flex-start}
+.item-top>div{flex:1}
+.item-remove{flex:none;width:44px;height:44px;border-radius:50%;color:var(--dim);font-size:22px;line-height:1}
+.item-remove:hover{background:var(--red-bg);color:var(--red)}
+.item-nums{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;margin-top:8px;align-items:end}
+.mini{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.08em;margin-bottom:4px}
+.amt-cell{text-align:right;padding-bottom:10px;font-weight:700;min-height:44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;letter-spacing:-.02em}
+.btn-add{width:100%;border:1px dashed var(--border);color:var(--accent-deep);min-height:48px;border-radius:16px;font-weight:650;background:transparent}
+.btn-add:hover{background:var(--accent-soft);border-color:transparent}
+.totals-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:14px}
+.totals{text-align:right;font-size:15px}
+.totals p{margin:0 0 4px;color:var(--dim)}
+.totals .grand{font-size:22px;font-weight:750;color:var(--text);letter-spacing:-.03em}
+
+.savebar{
+  position:fixed;left:0;right:0;bottom:0;z-index:25;
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.3);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border-top:1px solid var(--hairline);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:12px;align-items:center;justify-content:space-between;
+}
+.savebar .tot{font-size:12px;color:var(--dim);font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+.savebar .tot b{display:block;font-size:22px;color:var(--text);letter-spacing:-.03em;text-transform:none;font-weight:750}
+@media(min-width:1000px){
+  .savebar{position:static;border:0;background:none;backdrop-filter:none;padding:0;justify-content:flex-start}
+  .savebar .tot{display:none}
+}
+
+/* ----- floating mic on list ----- */
+.fab-mic{
+  position:fixed;z-index:28;
+  right:max(16px, env(safe-area-inset-right));
+  bottom:max(20px, env(safe-area-inset-bottom));
+  width:60px;height:60px;border-radius:50%;
+  background:var(--ink);color:var(--ink-text);
+  display:grid;place-items:center;
+  box-shadow:var(--shadow-fab), 0 0 0 6px var(--accent-soft);
+  transition:transform .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.fab-mic .ico{width:26px;height:26px}
+.fab-mic:hover{transform:scale(1.06)}
+.fab-mic:active{transform:scale(.95)}
+body:not([data-view=list]) .fab-mic,
+body.no-speech .fab-mic{display:none}
+main.list-pad{padding-bottom:188px}
+
+/* ----- paper ----- */
+.paper{position:relative;background:#fff;color:#16212E;border:1px solid #E8E1D6;box-shadow:var(--shadow);padding:24px 20px;border-radius:16px}
+@media(min-width:640px){.paper{padding:34px}}
+.stamp{position:absolute;top:18px;right:16px;border:2.5px solid;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;transform:rotate(-4deg)}
+.stamp.paid{color:#0F6B45;border-color:#0F6B45}.stamp.unpaid{color:#8A4508;border-color:#8A4508}.stamp.overdue{color:#C01B1B;border-color:#C01B1B}
+.p-logo{display:block;max-height:72px;max-width:220px;min-height:36px;object-fit:contain;margin-bottom:12px}
+.p-kick{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#566678;margin:0}
+.p-biz{margin:4px 0 0;font-size:26px;line-height:1.2;overflow-wrap:anywhere;padding-right:90px}
+.p-contact{margin-top:8px;font-size:13px;line-height:1.6;color:#3D4E61;white-space:pre-line;overflow-wrap:anywhere}
+.p-meta{margin-top:22px;padding-top:18px;border-top:2px solid #16212E;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px}
+.p-h{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#566678;font-weight:600;margin:0}
+.p-cust{margin:6px 0 0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.p-sub{margin:2px 0 0;color:#3D4E61;white-space:pre-line;overflow-wrap:anywhere}
+.p-right{text-align:right}.p-right p{margin:0 0 6px}
+.p-lbl{color:#566678}.p-bad{color:#C01B1B;font-weight:600}
+.p-head{display:none}
+.p-items{margin-top:22px}
+.p-line{padding:11px 0;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;font-size:14px;border-bottom:1px solid #E8ECF0}
+.p-line .d{overflow-wrap:anywhere;font-weight:500}
+.p-line .d small{display:block;font-weight:400;color:#566678;font-size:12px}
+.p-line .q,.p-line .r{display:none}
+.p-line .a{text-align:right;font-weight:600}
+@media(min-width:640px){
+  .p-head{display:grid;grid-template-columns:1fr 60px 92px 96px;gap:12px;padding-bottom:8px;border-bottom:1px solid #16212E;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#566678;font-weight:600}
+  .p-head span:not(:first-child){text-align:right}
+  .p-line{grid-template-columns:1fr 60px 92px 96px}
+  .p-line .q,.p-line .r{display:block;text-align:right;color:#3D4E61}
+  .p-line .d small{display:none}
+}
+.p-empty{padding:16px 0;font-size:13px;color:#566678;font-style:italic}
+.p-totals{margin-top:16px;display:flex;justify-content:flex-end}
+.p-totals .box{width:100%;font-size:14px}
+@media(min-width:640px){.p-totals .box{width:270px}}
+.p-totals .row{display:flex;justify-content:space-between;margin-bottom:6px;color:#3D4E61}
+.p-totals .grand{display:flex;justify-content:space-between;padding-top:8px;border-top:2px solid #16212E;font-size:18px;font-weight:700}
+.p-foot{margin-top:26px;padding-top:18px;border-top:1px solid #E2E6EB;display:grid;gap:18px;font-size:13px;line-height:1.6}
+@media(min-width:640px){.p-foot.two{grid-template-columns:1fr 1fr}}
+.p-foot .v{margin:6px 0 0;white-space:pre-line;color:#24344A;overflow-wrap:anywhere}
+
+.detail{max-width:780px;margin:0 auto}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.actions .sp{flex:1}
+.confirm{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--red);font-weight:600;font-size:14px}
+.biz{max-width:600px}
+.setup-layout{display:grid;gap:20px}
+.biz-logo,.biz-name,.biz-rest{display:flex;flex-direction:column;gap:18px}
+.biz-logo{order:1}.biz-name{order:2}.setup-preview{order:3;margin-top:4px}.biz-rest{order:4}
+@media(min-width:1000px){
+  .setup-layout{
+    grid-template-columns:minmax(0,1fr) 460px;
+    grid-template-areas:"logo preview" "name preview" "rest preview";
+    gap:18px 36px;align-items:start;
+  }
+  .biz-logo{grid-area:logo}
+  .biz-name{grid-area:name}
+  .biz-rest{grid-area:rest}
+  .setup-preview{grid-area:preview;position:sticky;top:80px;margin-top:0}
+}
+.setup-preview .paper{transform:none}
+.welcome-kicker{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-deep)}
+.logo-block{margin-bottom:4px}
+.logo-drop{
+  width:100%;min-height:148px;padding:18px;
+  border:2px dashed var(--border);border-radius:20px;
+  background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  text-align:center;font-weight:650;color:var(--accent-deep);
+  transition:background .16s ease, border-color .16s ease;
+}
+.logo-drop:hover{background:var(--accent-soft);border-color:transparent}
+.logo-drop .logo-thumb{
+  max-height:96px;max-width:240px;min-height:56px;
+  object-fit:contain;background:#fff;border:1px solid var(--border);
+  border-radius:14px;padding:8px;
+}
+.logo-drop.has-logo{border-style:solid;background:var(--surface)}
+.logo-drop .logo-hint{font-size:13px;font-weight:500;color:var(--dim)}
+.welcome-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:8px}
+.welcome-actions .btn-primary{min-height:52px;font-size:16px}
+@media(min-width:520px){.welcome-actions{flex-direction:row;align-items:center}.welcome-actions .btn-primary{flex:1}}
+.skip-link{background:transparent;color:var(--dim);font-weight:650;min-height:44px;padding:8px 12px;border-radius:999px}
+.skip-link:hover{background:var(--surface-alt);color:var(--text)}
+.logo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo-thumb{max-height:64px;max-width:200px;object-fit:contain;border-radius:10px;border:1px solid var(--border);background:#fff;padding:6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.check input{width:22px;height:22px;margin-top:1px;accent-color:var(--accent)}
+.card{border:1px solid var(--hairline);background:var(--surface);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(20,17,14,.04)}
+.card h3{margin:0 0 6px;font-size:17px;letter-spacing:-.02em}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#data-tools{margin:0}
+#data-tools summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-weight:700;font-size:16px;letter-spacing:-.02em;min-height:44px;
+}
+#data-tools summary::-webkit-details-marker{display:none}
+#data-tools summary::after{content:"▸";color:var(--dim);transition:transform .16s ease}
+#data-tools[open] summary::after{transform:rotate(90deg)}
+#toast{
+  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  background:var(--ink);color:var(--ink-text);
+  padding:10px 18px;border-radius:999px;font-size:14px;font-weight:650;
+  z-index:60;max-width:90vw;box-shadow:var(--shadow-fab);
+}
+.back{margin:0 0 8px -8px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .btn:hover:not(:disabled),.mic-hero:hover,.fab-mic:hover,.inv-row:hover{transform:none}
+}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff!important}
+  .no-print,.topbar,.banner,#toast,.savebar,.fab-mic{display:none!important}
+  main{padding:0;max-width:none}
+  .paper{box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
+  .detail{max-width:none}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <button type="button" class="brand" data-go="list" aria-label="JustSayInvoice beta, go to all invoices"><span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#E24A16"/><rect x="198" y="96" width="116" height="196" rx="58" fill="#FFFDFB"/><path d="M146 252c0 60 48 108 110 108s110-48 110-108M256 360v56M200 416h112" fill="none" stroke="#FFFDFB" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="word">JustSay<span class="sub">Invoice</span></span><span class="beta">beta</span></button>
+    <button type="button" class="btn btn-tonal" id="nav-business" data-go="business"><span class="dot" id="biz-dot" aria-hidden="true"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 21V8l6-4 6 4v13M10 21v-6h4v6"/></svg><span class="nav-lbl">Business</span></button>
+    <button type="button" class="btn btn-primary" data-act="new"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button>
+  </div>
+</header>
+<div id="banner" class="banner no-print" role="status"></div>
+<main id="app" tabindex="-1"></main>
+<button type="button" id="fab-mic" class="fab-mic no-print" data-act="new-voice" hidden aria-label="New invoice by voice"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></button>
+<footer class="site-foot no-print"><span>Free beta - your invoices stay on your phone</span><span id="feedback-wrap" hidden> <span aria-hidden="true">·</span> <a id="feedback-link" href="#">Send feedback</a></span></footer>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   JustSayInvoice (free beta) — single file, no network, no trackers.
+   Data lives in this browser's localStorage only (key: justsayinvoice:v1).
+   ===================================================================== */
+/* Feedback address for the "Send feedback" link. Leave empty to hide the link.
+   Set this to an email that belongs to JustSayInvoice (NOT any other business). */
+var JUSTSAYINVOICE_FEEDBACK_EMAIL = "";
+(function () {
+  var a = document.getElementById("feedback-link");
+  if (!a || !JUSTSAYINVOICE_FEEDBACK_EMAIL) return;
+  a.href = "mailto:" + JUSTSAYINVOICE_FEEDBACK_EMAIL + "?subject=" + encodeURIComponent("JustSayInvoice feedback") +
+    "&body=" + encodeURIComponent("What I tried:\n\nWhat worked:\n\nWhat confused me or broke:\n\n(Please don't include customer names or private details.)");
+  document.getElementById("feedback-wrap").hidden = false;
+})();
+var KEY = "justsayinvoice:v1", DRAFT_KEY = "justsayinvoice:draft:v1";
+var db = { profile: blankProfile(), invoices: [], nextId: 1 };
+var ui = { view: "list", id: null, filter: "all", search: "", firstRun: false, wantListen: false };
+var storageOK = true, storageMsg = "";
+var form = null, form0 = "", qf = null, draftTimer = null, confirmDelete = false;
+
+function blankProfile() { return { businessName: "", email: "", phone: "", address: "", paymentInstructions: "", defaultTaxRate: 0, logoUrl: "", showNumber: true, seen: false, micHintDismissed: false }; }
+
+/* ---------- small helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function pad2(n) { return String(n).padStart(2, "0"); }
+function isoOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayStr() { return isoOf(new Date()); }
+function dateOf(iso) { var p = String(iso).split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0); }
+function addDays(iso, n) { var d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+function addMonths(iso, n) { var d = dateOf(iso); d.setMonth(d.getMonth() + n); return isoOf(d); }
+function daysBetween(a, b) { return Math.round((dateOf(b) - dateOf(a)) / 864e5); }
+function validIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(dateOf(s).getTime()) && isoOf(dateOf(s)) === s; }
+function fmtMoney(c) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format((c || 0) / 100); }
+function fmtDate(iso) { return validIso(iso) ? dateOf(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"; }
+/* numbers typed by people: "$1,200.50", "12", "-20". Returns NaN when it is not a number. */
+function toNum(s) { var t = String(s == null ? "" : s).replace(/[$,\s]/g, ""); if (t === "") return 0; if (!/^-?\d*\.?\d+$|^-?\d+\.$/.test(t)) return NaN; return Number(t); }
+function toCents(s) { var n = toNum(s); return isFinite(n) ? Math.round(n * 100) : 0; }
+function centsStr(c) { return (c / 100).toFixed(2); }
+function lineCents(qty, cents) { return Math.round(qty * cents); }
+function calcTotals(items, taxRate) {
+  var sub = items.reduce(function (s, it) { return s + lineCents(it.qty, it.cents); }, 0);
+  var tax = Math.round(sub * ((isFinite(taxRate) ? taxRate : 0) / 100));
+  return { sub: sub, tax: tax, total: sub + tax };
+}
+function invTotals(inv) { return calcTotals(inv.items.map(function (i) { return { qty: i.quantity, cents: i.unitPriceCents }; }), inv.taxRate); }
+function isOverdue(inv) { return inv.status === "unpaid" && validIso(inv.dueDate) && inv.dueDate < todayStr(); }
+function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function nextNumber() {
+  var max = 0;
+  db.invoices.forEach(function (inv) { var m = String(inv.invoiceNumber).match(/(\d+)\s*$/); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+  return "INV-" + String(Math.max(max, db.invoices.length) + 1).padStart(4, "0");
+}
+function findInv(id) { for (var i = 0; i < db.invoices.length; i++) if (db.invoices[i].id === id) return db.invoices[i]; return null; }
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2600);
+}
+
+function ico(name) {
+  var p = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    mic: '<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+    check: '<path d="M5 12l5 5L20 7"/>',
+    print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
+    back: '<path d="M15 18l-6-6 6-6"/>'
+  };
+  return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p[name] || "") + "</svg>";
+}
+function canTalk() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+var EXAMPLES = [
+  "Sarah Johnson, $150 deep cleaning, Venmo, due in 2 weeks",
+  "Mike Torres, 3 hours at $75, $40 for parts, paid in cash",
+  "Dana Lee, $1,200 roof patch, Zelle, net 30",
+  "Pat Nguyen, $40 yard work, due on receipt"
+];
+var exampleTimer = null;
+function stopExamples() { if (exampleTimer) { clearInterval(exampleTimer); exampleTimer = null; } }
+function startExamples() {
+  stopExamples();
+  var el = $("qf-example");
+  if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var i = 0;
+  exampleTimer = setInterval(function () {
+    i = (i + 1) % EXAMPLES.length;
+    el.classList.add("is-swap");
+    setTimeout(function () { el.textContent = "“" + EXAMPLES[i] + "”"; el.classList.remove("is-swap"); }, 280);
+  }, 4500);
+}
+
+/* ---------- storage ---------- */
+function cleanInvoice(x, fallbackId) {
+  if (!x || typeof x !== "object") return null;
+  var items = Array.isArray(x.items) ? x.items.map(function (it) {
+    var q = Number(it && it.quantity), c = Math.round(Number(it && it.unitPriceCents));
+    return { description: String((it && it.description) || "").slice(0, 500), quantity: isFinite(q) ? q : 1, unitPriceCents: isFinite(c) ? c : 0 };
+  }) : [];
+  var tr = Number(x.taxRate);
+  return {
+    id: Number.isInteger(x.id) ? x.id : fallbackId,
+    invoiceNumber: String(x.invoiceNumber || ""), issueDate: validIso(x.issueDate) ? x.issueDate : todayStr(),
+    dueDate: validIso(x.dueDate) ? x.dueDate : todayStr(), paidDate: validIso(x.paidDate) ? x.paidDate : "",
+    customerName: String(x.customerName || ""), customerEmail: String(x.customerEmail || ""), customerAddress: String(x.customerAddress || ""),
+    status: x.status === "paid" ? "paid" : "unpaid", notes: String(x.notes || ""), paymentInstructions: String(x.paymentInstructions || ""),
+    taxRate: isFinite(tr) ? tr : 0, items: items
+  };
+}
+function cleanData(raw) {
+  var out = { profile: blankProfile(), invoices: [], nextId: 1 };
+  if (!raw || typeof raw !== "object") return out;
+  var p = raw.profile || {};
+  Object.keys(out.profile).forEach(function (k) {
+    if (p[k] == null) return;
+    if (k === "defaultTaxRate") { var n = Number(p[k]); out.profile[k] = isFinite(n) ? n : 0; }
+    else if (k === "showNumber" || k === "seen") out.profile[k] = !!p[k];
+    else if (k === "logoUrl") out.profile[k] = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(String(p[k])) ? String(p[k]) : "";
+    else out.profile[k] = String(p[k]);
+  });
+  var seen = {};
+  (Array.isArray(raw.invoices) ? raw.invoices : []).forEach(function (x, i) {
+    var inv = cleanInvoice(x, i + 1); if (!inv) return;
+    while (seen[inv.id]) inv.id++;
+    seen[inv.id] = true; out.invoices.push(inv);
+  });
+  var maxId = out.invoices.reduce(function (m, i) { return Math.max(m, i.id); }, 0);
+  out.nextId = Math.max(maxId + 1, Number(raw.nextId) || 1);
+  return out;
+}
+function loadDb() {
+  try {
+    var s = localStorage.getItem(KEY);
+    if (s) {
+      try { db = cleanData(JSON.parse(s)); }
+      catch (e) { try { localStorage.setItem(KEY + ":corrupt", s); } catch (e2) {} storageMsg = "Your saved data couldn't be read. A copy was kept aside and the tool started fresh."; }
+    }
+  } catch (e) { storageOK = false; }
+}
+function saveDb() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); if (!storageOK) { storageOK = true; } }
+  catch (e) { storageOK = false; storageMsg = ""; }
+  paintBanner();
+}
+function paintBanner() {
+  var b = $("banner"), h = "";
+  if (!storageOK) h += '<p class="alert alert-warn">This browser is blocking storage (or it is full), so invoices will be lost when you close the page. Use <strong>Business → Download backup</strong> before you leave.</p>';
+  if (storageMsg) h += '<p class="alert alert-warn">' + esc(storageMsg) + "</p>";
+  b.innerHTML = h;
+}
+function readDraft() { try { var s = localStorage.getItem(DRAFT_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+function formSnapshot() { return JSON.stringify({ n: form.invoiceNumber, a: form.issueDate, d: form.dueDate, s: form.status, c: form.customerName, e: form.customerEmail, ad: form.customerAddress, i: form.items, t: form.taxRate, p: form.paymentInstructions, no: form.notes }); }
+function formDirty() { return !!form && (formSnapshot() !== form0 || (qf && qf.text.trim() !== "")); }
+function scheduleDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(function () {
+    if (!form) return;
+    if (!formDirty()) { clearDraft(); return; }
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: form, form0: form0, text: qf ? qf.text : "" })); } catch (e) {}
+  }, 400);
+}
+window.addEventListener("storage", function (e) {
+  if (e.key !== KEY) return;
+  loadDb(); updateNav();
+  if (ui.view === "list" || ui.view === "detail") render();
+});
+
+/* =====================================================================
+   Text → invoice parser (runs only in this page). It only uses words that
+   were actually typed or spoken; it never invents an email, address or price.
+   ===================================================================== */
+var MONTHS = { january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april: 3, apr: 3, may: 4, june: 5, jun: 5, july: 6, jul: 6, august: 7, aug: 7, september: 8, sep: 8, sept: 8, october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11 };
+var WEEKDAYS = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+var NUMWORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fourteen: 14, fifteen: 15, twenty: 20, thirty: 30 };
+var NOT_NAMES = /^(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|saturday|sunday|venmo|zelle|paypal|cash|check|cheque|apple|google|pay|app|invoice|bill|customer|note|notes|tax|total|due|net|tomorrow|today|street|avenue|road|drive|lane|court|way|place|circle|trail|highway|utah|the|and|for|she|he|they|we|my|our|his|her|their|please|new|labor|parts|service|cleaning|repair|work)$/i;
+var LOWER_STOP = /^(?:invoice|bill|charge|customer|the|a|an|my|i|we|she|he|they|it|this|that|work|did|done|please|new|also|and|for|to|at|on|in|of|owes|owed|total|price|cash|check|note|notes)$/i;
+var STREET = "street|st\\.?|avenue|ave\\.?|road|rd\\.?|boulevard|blvd\\.?|drive|dr\\.?|lane|ln\\.?|court|ct\\.?|way|place|pl\\.?|circle|cir\\.?|trail|trl\\.?|highway|hwy\\.?";
+var EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
+var MONTH_ALT = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec";
+
+function cutAt(s, m) { return s.slice(0, m.index) + " " + s.slice(m.index + m[0].length); }
+function isoFromParts(y, m0, d) {
+  var dt = new Date(y, m0, d, 12);
+  if (isNaN(dt.getTime()) || dt.getMonth() !== m0 || dt.getDate() !== d) return "";
+  return isoOf(dt);
+}
+function findDue(w, today) {
+  var m, n, base;
+  m = /\b(?:due\s+)?(?:in|within)\s+(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s+(days?|weeks?|months?)\b/i.exec(w);
+  if (m) {
+    n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : (NUMWORDS[m[1].toLowerCase()] || 0);
+    if (n > 0 && n < 400) { var u = m[2].toLowerCase(); return { iso: u.indexOf("month") === 0 ? addMonths(today, n) : addDays(today, n * (u.indexOf("week") === 0 ? 7 : 1)), m: m }; }
+  }
+  m = /\bnet\s*(\d{1,3})\b/i.exec(w);
+  if (m) return { iso: addDays(today, parseInt(m[1], 10)), m: m };
+  m = /\bdue\s+(?:on|upon)\s+receipt\b|\bdue\s+(?:today|immediately)\b/i.exec(w);
+  if (m) return { iso: today, m: m };
+  m = /\b(?:due\s+)?tomorrow\b/i.exec(w);
+  if (m) return { iso: addDays(today, 1), m: m };
+  m = /\b(?:due\s+(?:on\s+|by\s+)?|by\s+|next\s+|this\s+)(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.exec(w);
+  if (m) {
+    base = dateOf(today); var diff = (WEEKDAYS[m[1].toLowerCase()] - base.getDay() + 7) % 7;
+    if (diff === 0) diff = 7;
+    return { iso: addDays(today, diff), m: m };
+  }
+  m = new RegExp("\\b(?:due\\s+)?(?:on\\s+|by\\s+|before\\s+)?(" + MONTH_ALT + ")\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b", "i").exec(w);
+  if (m && /due|by|on|before/i.test(m[0])) {
+    var y = parseInt(today.slice(0, 4), 10), mi = MONTHS[m[1].toLowerCase()], d = parseInt(m[2], 10);
+    var iso = isoFromParts(y, mi, d);
+    if (iso && iso < today) iso = isoFromParts(y + 1, mi, d);
+    if (iso) return { iso: iso, m: m };
+  }
+  m = /\b(?:due\s+)?(?:on\s+|by\s+|before\s+)(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b|\bdue\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/i.exec(w);
+  if (m) {
+    var mm = m[1] || m[4], dd = m[2] || m[5], yy = m[3] || m[6];
+    var yr = yy ? parseInt(yy, 10) : parseInt(today.slice(0, 4), 10); if (yr < 100) yr += 2000;
+    var iso2 = isoFromParts(yr, parseInt(mm, 10) - 1, parseInt(dd, 10));
+    if (iso2 && !yy && iso2 < today) iso2 = isoFromParts(yr + 1, parseInt(mm, 10) - 1, parseInt(dd, 10));
+    if (iso2) return { iso: iso2, m: m };
+  }
+  return null;
+}
+function prettyPay(s) {
+  var t = s.replace(/\s+/g, " ").trim(), l = t.toLowerCase();
+  var map = { paypal: "PayPal", "pay pal": "PayPal", venmo: "Venmo", zelle: "Zelle", cash: "Cash", check: "Check", cheque: "Cheque", card: "Card", "credit card": "Credit card", "debit card": "Debit card", "cash app": "Cash App", cashapp: "Cash App", "apple pay": "Apple Pay", applepay: "Apple Pay", "google pay": "Google Pay", googlepay: "Google Pay", "bank transfer": "Bank transfer", wire: "Wire transfer", "wire transfer": "Wire transfer", ach: "ACH" };
+  return map[l] || capFirst(t);
+}
+function moneyRe() {
+  return /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:at|@|x|×)\s*\$?\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*(?:an hour|per hour|\/\s*(?:hr|hour)|hourly|each))?|(\d+(?:\.\d+)?)\s*(?:x|×|@|at)\s*\$\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*each)?|\b(?:owes?(?:\s+me)?|charged?|price(?:\s+is)?|total(?:\s+is)?|costs?|comes?\s+to|came\s+to)\s+\$?\s*(\d[\d,]*(?:\.\d{1,2})?)(?:\s*(?:dollars?|bucks))?|\$\s*(\d[\d,]*(?:\.\d{1,2})?)|(?<![\w.$])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars?|bucks)\b/gi;
+}
+function cleanDesc(s) {
+  var d = s.replace(/\u0001\d+\u0001/g, " ").replace(/[^A-Za-z0-9 '&\/%-]/g, " ").replace(/\s+/g, " ").trim();
+  var lead = /^(?:and|for|of|the|a|an|plus|then|also|it|was|is|that|owes?|owed|me|charged?|charge|charging|total|price|cost|costs|about|only|just|she|he|they|we|i|my|our|invoice|bill|billed|please|to|at|on|each|per|can|pay|paid|due)\s+/i;
+  var trail = /\s+(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|can|pay|paid|owes?)$/i;
+  for (var i = 0; i < 8; i++) { var b = d; d = d.replace(lead, "").replace(trail, ""); if (d === b) break; }
+  if (/^(?:and|for|of|the|a|an|plus|then|to|at|on|each|per|me|she|he|they|can|pay|owes?|total|price|due|paid)$/i.test(d)) d = "";
+  if (d.length > 90) d = d.slice(0, 90).trim();
+  return capFirst(d);
+}
+function parseText(raw, today) {
+  var out = { customerName: "", customerEmail: "", customerAddress: "", dueDate: "", taxRate: 0, paymentInstructions: "", notes: "", items: [] };
+  var w = " " + String(raw || "").replace(/\s+/g, " ").trim() + " ";
+  if (w.trim().length < 3) return out;
+  var m;
+
+  // email
+  if ((m = EMAIL_RE.exec(w))) { out.customerEmail = m[0]; w = cutAt(w, m); }
+
+  // note: only the words right after the LAST "note" marker, stopping where another field starts
+  var noteRe = /\b(?:notes?\s+for\s+(?:the\s+)?customer|(?:add|leave|include)\s+a\s+note(?:\s+saying)?|notes?\s*[:\-]|notes?)\b/gi, last = null, nm;
+  while ((nm = noteRe.exec(w)) !== null) last = nm;
+  if (last) {
+    var after = w.slice(last.index + last[0].length), lead = after.length - after.replace(/^[\s:\-]+/, "").length, rest = after.slice(lead);
+    var fs = rest.search(new RegExp("\\$\\s*\\d|\\b\\d+(?:\\.\\d+)?\\s*(?:dollars?|bucks)\\b|\\b(?:venmo|zelle|pay\\s?pal|cash\\s?app|apple\\s?pay|google\\s?pay)\\b|\\bpay(?:s|ing|ment)?\\s+(?:me\\s+)?(?:by|with|via|on|through)\\b|\\bdue\\s+(?:in|on|by|today|tomorrow)\\b|\\bnet\\s*\\d+\\b|\\b\\d{1,6}\\s+[A-Za-z0-9.'-]+\\s+(?:" + STREET + ")\\b", "i"));
+    var rawNote = fs > 0 ? rest.slice(0, fs) : rest;
+    var noteText = rawNote.replace(/\s+/g, " ").replace(/[\s,;]+$/, "").replace(/^["']+|["']+$/g, "").trim();
+    if (noteText.length >= 3) {
+      out.notes = capFirst(noteText);
+      w = w.slice(0, last.index) + " " + w.slice(last.index + last[0].length + lead + rawNote.length);
+    }
+  }
+
+  // due date
+  var due = findDue(w, today);
+  if (due) { out.dueDate = due.iso; w = cutAt(w, due.m); }
+
+  // tax
+  var tm = /(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:sales\s*)?tax/i.exec(w) || /\btax(?:\s+of|\s+rate)?\s+(\d+(?:\.\d+)?)\s*(?:%|percent)/i.exec(w);
+  if (tm) { out.taxRate = Math.min(100, Math.max(0, parseFloat(tm[1]) || 0)); w = cutAt(w, tm); }
+
+  // how to pay
+  var pays = [
+    /\bvenmo\b(?:\s*(@[\w.-]+))?/i,
+    /\bzelle\b(?:\s*([\w.+-]+@[\w-]+(?:\.[\w-]+)+|\d[\d\s().-]{6,}\d))?/i,
+    /\bcash\s?app\b(?:\s*(\$[\w.-]+))?/i,
+    /\bpay\s?pal\b(?:\s*(@[\w.-]+))?/i,
+    /\bapple\s?pay\b/i, /\bgoogle\s?pay\b/i,
+    /\bchecks?\s+payable\s+to\s+([^.,;]+)/i,
+    /\bpay(?:s|ing|ment)?\s+(?:me\s+)?(?:by|with|via|through|in)\s+(cash|check|cheque|card|credit card|debit card|bank transfer|wire(?:\s+transfer)?|ach)\b/i,
+    /\bpaid\s+(?:by|with|via|in)\s+(cash|check|cheque|card|credit card|debit card)\b/i,
+    /\b(?:in\s+|by\s+|with\s+)?(cash|check|cheque)\b/i
+  ];
+  for (var pi = 0; pi < pays.length && !out.paymentInstructions; pi++) {
+    var pm = pays[pi].exec(w);
+    if (!pm) continue;
+    var label, names = ["Venmo", "Zelle", "Cash App", "PayPal", "Apple Pay", "Google Pay"];
+    if (pi < 6) label = names[pi] + (pm[1] ? " " + pm[1].trim() : "");
+    else if (pi === 6) label = "Check payable to " + pm[1].trim();
+    else label = prettyPay(pm[1]);
+    out.paymentInstructions = label; w = cutAt(w, pm);
+  }
+  w = w.replace(/\b(?:she|he|they|the customer|customer)\s+can\s+pay(?:\s+me)?\b/i, " ");
+
+  // address
+  var am = new RegExp("(?<![$\\d.,])\\b\\d{1,6}\\s+[A-Za-z0-9.'-]+(?:\\s+[A-Za-z0-9.'-]+){0,3}\\s+(?:" + STREET + ")(?![\\w])", "i").exec(w);
+  if (am) {
+    var addr = am[0], afterA = w.slice(am.index + am[0].length);
+    var tail = /^\s*,\s*([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+)?)(?:\s*,?\s*([A-Z]{2})\s+(\d{5}(?:-\d{4})?))?/.exec(afterA) || /^\s*,?\s*([A-Z]{2})\s+(\d{5}(?:-\d{4})?)/.exec(afterA);
+    if (tail) {
+      if (tail[3]) addr += ", " + tail[1] + ", " + tail[2] + " " + tail[3];
+      else if (tail[2] && tail[1].length === 2) addr += ", " + tail[1] + " " + tail[2];
+      else if (tail[1]) addr += ", " + tail[1];
+      w = w.slice(0, am.index) + " " + afterA.slice(tail[0].length);
+    } else w = cutAt(w, am);
+    out.customerAddress = addr.replace(/\s+/g, " ").trim();
+  }
+  w = w.replace(/\b(?:her|his|their)?\s*address is\b|\blives at\b|\blocated at\b/i, " ");
+
+  // customer name
+  var CAP = "[A-Z][a-z'’-]+", CAPRUN = CAP + "(?:\\s+" + CAP + "){0,2}";
+  function okName(s) { var ws = s.split(/\s+/); return ws.length > 0 && !ws.some(function (x) { return NOT_NAMES.test(x); }); }
+  function setName(s, match) { out.customerName = s.split(/\s+/).map(capFirst).join(" "); w = cutAt(w, match); }
+  var nmM;
+  if ((nmM = new RegExp("\\b(?:[Ii]nvoice\\s+for|[Bb]ill\\s+to|[Bb]ill|[Cc]ustomer\\s+(?:is|named)|[Cc]ustomer|[Nn]amed|[Ff]or|[Cc]harge)\\s+(" + CAPRUN + ")\\b").exec(w)) && okName(nmM[1])) setName(nmM[1], nmM);
+  else if ((nmM = /\b(?:invoice\s+for|bill\s+to|customer\s+(?:is|named)|named)\s+([a-z'’-]+(?:\s+[a-z'’-]+)?)(?=\s*(?:,|\$|\d|$|\band\b|\bowes?\b|\bfor\b))/i.exec(w)) && !/ing$/i.test(nmM[1].split(/\s+/)[0]) && !LOWER_STOP.test(nmM[1].split(/\s+/)[0]) && !LOWER_STOP.test(nmM[1].split(/\s+/).slice(-1)[0])) setName(nmM[1], nmM);
+  else if ((nmM = new RegExp("^\\s*(?:(?:[Ii]nvoice|[Bb]ill|[Cc]harge)\\s+)?(" + CAPRUN + ")(?=\\s*(?:,|\\$|\\d|\\bowes?\\b|\\bneeds?\\b|\\bwants?\\b|\\bpaid\\b|\\bis\\b|\\bfor\\b|\\bdid\\b|$))").exec(w)) && okName(nmM[1])) setName(nmM[1], nmM);
+  else if ((nmM = /^\s*([a-z][a-z'’-]+)(?:\s+([a-z][a-z'’-]+))?\s*(?=,|\bowes?\b|\bneeds?\b|\bwants?\b|\bpaid\b)/i.exec(w)) && !LOWER_STOP.test(nmM[1]) && !(nmM[2] && LOWER_STOP.test(nmM[2])) && (nmM[2] || /^\s*[A-Za-z'’-]+\s*,/.test(w)) && !/\d/.test(nmM[0])) setName((nmM[1] + (nmM[2] ? " " + nmM[2] : "")).trim(), nmM);
+  else if ((nmM = new RegExp("\\b(" + CAP + "\\s+" + CAP + ")\\b").exec(w)) && okName(nmM[1])) setName(nmM[1], nmM);
+
+  // line items
+  var re = moneyRe(), toks = [], t, text = w;
+  while ((t = re.exec(w)) !== null) {
+    var tok = { i: t.index, len: t[0].length, qty: 1, cents: 0, labor: false };
+    if (t[1] != null) { tok.qty = parseFloat(t[1]) || 1; tok.cents = toCents(t[2]); tok.labor = true; }
+    else if (t[3] != null) { tok.qty = parseFloat(t[3]) || 1; tok.cents = toCents(t[4]); }
+    else tok.cents = toCents(t[5] || t[6] || t[7]);
+    if (tok.cents > 0 || tok.qty) toks.push(tok);
+  }
+  if (toks.length) {
+    var s2 = "", cur = 0;
+    toks.forEach(function (k, idx) { s2 += w.slice(cur, k.i) + "\u0001" + idx + "\u0001"; cur = k.i + k.len; });
+    s2 += w.slice(cur);
+    var clauses = s2.split(/[,;.]|\bplus\b/i).map(function (c) { return c; });
+    var entries = [];
+    clauses.forEach(function (c) {
+      var ids = []; c.replace(/\u0001(\d+)\u0001/g, function (_, n) { ids.push(+n); return _; });
+      if (ids.length === 0) { var od = cleanDesc(c); if (od) entries.push({ orphan: od }); return; }
+      if (ids.length === 1) { entries.push({ tok: toks[ids[0]], desc: cleanDesc(c) }); return; }
+      var parts = c.split(/\u0001\d+\u0001/), beforeStyle = cleanDesc(parts[0]) !== "";
+      ids.forEach(function (id, j) { entries.push({ tok: toks[id], desc: cleanDesc(beforeStyle ? parts[j] : parts[j + 1]) }); });
+    });
+    entries.forEach(function (e, idx) {
+      if (!e.tok || e.desc) return;
+      var p = entries[idx - 1], n = entries[idx + 1];
+      if (p && p.orphan && !p.used) { e.desc = p.orphan; p.used = true; }
+      else if (n && n.orphan && !n.used) { e.desc = n.orphan; n.used = true; }
+    });
+    entries.forEach(function (e) {
+      if (!e.tok) return;
+      out.items.push({ description: e.desc || (e.tok.labor ? "Labor" : "Work"), quantity: e.tok.qty, unitPriceCents: e.tok.cents });
+    });
+  } else {
+    var left = cleanDesc(w);
+    if (left.length >= 4 && left.length <= 120) out.items = [{ description: left, quantity: 1, unitPriceCents: 0 }];
+  }
+  return out;
+}
+
+/* =====================================================================
+   Invoice paper (used for the live preview, the detail page, and print)
+   ===================================================================== */
+function paperHTML(p) {
+  var pr = db.profile;
+  var calc = p.items.map(function (it) { var q = toNum(it.quantity), c = toCents(it.unitPrice); q = isFinite(q) ? q : 0; return { d: it.description, q: q, c: c, t: lineCents(q, c) }; });
+  var T = calcTotals(calc.map(function (x) { return { qty: x.q, cents: x.c }; }), p.taxRate);
+  var overdue = p.status === "unpaid" && validIso(p.dueDate) && p.dueDate < todayStr();
+  var cls = p.status === "paid" ? "paid" : overdue ? "overdue" : "unpaid";
+  var blank = calc.length === 0 || (calc.length === 1 && !calc[0].d && !calc[0].c);
+  var h = '<article class="paper" aria-label="Invoice preview"><div class="stamp ' + cls + '">' + (p.status === "paid" ? "Paid" : overdue ? "Overdue" : "Unpaid") + "</div>";
+  h += '<div class="serif">';
+  if (pr.logoUrl) h += '<img class="p-logo" src="' + esc(pr.logoUrl) + '" alt="' + esc(pr.businessName ? pr.businessName + " logo" : "Business logo") + '">';
+  h += '<p class="p-kick">Invoice</p><h2 class="p-biz">' + esc(pr.businessName || "Your Business Name") + "</h2>";
+  var l2 = [pr.email, pr.phone].filter(Boolean).map(esc).join("  ·  "), contact = [esc(pr.address), l2].filter(Boolean).join("\n");
+  if (contact) h += '<div class="p-contact">' + contact + "</div>";
+  h += "</div>";
+  h += '<div class="p-meta"><div><p class="p-h">Bill to</p><p class="p-cust">' + esc(p.customerName || "Customer name") + "</p>";
+  if (p.customerAddress) h += '<p class="p-sub">' + esc(p.customerAddress) + "</p>";
+  if (p.customerEmail) h += '<p class="p-sub">' + esc(p.customerEmail) + "</p>";
+  h += '</div><div class="p-right">';
+  if (pr.showNumber && p.invoiceNumber) h += '<p><span class="p-lbl">Invoice # </span><strong>' + esc(p.invoiceNumber) + "</strong></p>";
+  h += '<p><span class="p-lbl">Issued </span>' + esc(fmtDate(p.issueDate)) + "</p>";
+  h += '<p><span class="p-lbl">Due </span><strong class="' + (overdue ? "p-bad" : "") + '">' + esc(fmtDate(p.dueDate)) + "</strong></p>";
+  if (p.status === "paid" && p.paidDate) h += '<p><span class="p-lbl">Paid </span>' + esc(fmtDate(p.paidDate)) + "</p>";
+  h += "</div></div>";
+  h += '<div class="p-items"><div class="p-head" aria-hidden="true"><span>Description</span><span>Qty</span><span>Rate</span><span>Amount</span></div>';
+  if (blank) h += '<p class="p-empty">Add a line item to see it here.</p>';
+  else calc.forEach(function (x) {
+    h += '<div class="p-line"><div class="d">' + esc(x.d || "—") + "<small>" + esc(x.q) + " × " + fmtMoney(x.c) + '</small></div><div class="q tabular">' + esc(x.q) + '</div><div class="r tabular">' + fmtMoney(x.c) + '</div><div class="a tabular">' + fmtMoney(x.t) + "</div></div>";
+  });
+  h += "</div>";
+  h += '<div class="p-totals"><div class="box"><div class="row"><span>Subtotal</span><span class="tabular">' + fmtMoney(T.sub) + "</span></div>";
+  if (p.taxRate > 0) h += '<div class="row"><span>Tax (' + esc(String(p.taxRate)) + '%)</span><span class="tabular">' + fmtMoney(T.tax) + "</span></div>";
+  h += '<div class="grand serif"><span>' + (p.status === "paid" ? "Total paid" : "Total due") + '</span><span class="tabular">' + fmtMoney(T.total) + "</span></div></div></div>";
+  if (p.paymentInstructions || p.notes) {
+    h += '<div class="p-foot' + (p.paymentInstructions && p.notes ? " two" : "") + '">';
+    if (p.paymentInstructions) h += '<div><p class="p-h">How to pay</p><p class="v">' + esc(p.paymentInstructions) + "</p></div>";
+    if (p.notes) h += '<div><p class="p-h">Notes</p><p class="v">' + esc(p.notes) + "</p></div>";
+    h += "</div>";
+  }
+  return h + "</article>";
+}
+function invToPaper(inv) {
+  return { customerName: inv.customerName, customerEmail: inv.customerEmail, customerAddress: inv.customerAddress, invoiceNumber: inv.invoiceNumber, issueDate: inv.issueDate, dueDate: inv.dueDate, paidDate: inv.paidDate, status: inv.status, taxRate: inv.taxRate, paymentInstructions: inv.paymentInstructions, notes: inv.notes,
+    items: inv.items.map(function (i) { return { description: i.description, quantity: String(i.quantity), unitPrice: centsStr(i.unitPriceCents) }; }) };
+}
+function invoiceText(inv) {
+  var pr = db.profile, T = invTotals(inv), L = [];
+  L.push("Invoice" + (pr.showNumber && inv.invoiceNumber ? " " + inv.invoiceNumber : "") + (pr.businessName ? " from " + pr.businessName : ""));
+  L.push("To: " + inv.customerName); L.push("Date: " + fmtDate(inv.issueDate) + "   Due: " + fmtDate(inv.dueDate)); L.push("");
+  inv.items.forEach(function (i) { L.push("- " + i.description + (i.quantity !== 1 ? " (" + i.quantity + " × " + fmtMoney(i.unitPriceCents) + ")" : "") + ": " + fmtMoney(lineCents(i.quantity, i.unitPriceCents))); });
+  if (inv.taxRate > 0) { L.push("Subtotal: " + fmtMoney(T.sub)); L.push("Tax (" + inv.taxRate + "%): " + fmtMoney(T.tax)); }
+  L.push("Total due: " + fmtMoney(T.total));
+  if (inv.paymentInstructions) { L.push(""); L.push("How to pay: " + inv.paymentInstructions); }
+  if (inv.notes) { L.push(""); L.push(inv.notes); }
+  return L.join("\n");
+}
+
+/* =====================================================================
+   Router + views
+   ===================================================================== */
+function updateNav() {
+  var b = $("nav-business");
+  b.classList.toggle("active", ui.view === "business");
+  b.setAttribute("aria-current", ui.view === "business" ? "page" : "false");
+  $("biz-dot").hidden = !!db.profile.businessName;
+  document.body.dataset.view = ui.view;
+  document.body.classList.toggle("no-speech", !canTalk());
+  var fab = $("fab-mic");
+  if (fab) fab.hidden = !(ui.view === "list" && canTalk());
+  var app = $("app");
+  if (app) app.classList.toggle("list-pad", ui.view === "list" && canTalk());
+}
+function go(view, id) {
+  if (ui.view === "create" || ui.view === "edit") leaveForm();
+  ui.view = view; ui.id = id == null ? null : id; confirmDelete = false;
+  render(true);
+}
+function leaveForm() { stopMic(); stopExamples(); if (form) { clearTimeout(draftTimer); if (formDirty()) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: form, form0: form0, text: qf ? qf.text : "" })); } catch (e) {} } else clearDraft(); } form = null; qf = null; }
+function render(focusTop) {
+  var app = $("app");
+  app.classList.toggle("has-bar", ui.view === "create" || ui.view === "edit");
+  if (ui.view === "list") viewList(app);
+  else if (ui.view === "detail") viewDetail(app, findInv(ui.id));
+  else if (ui.view === "business") viewBusiness(app);
+  else viewForm(app);
+  updateNav();
+  if (focusTop) { window.scrollTo(0, 0); var h = app.querySelector("h1,h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
+}
+function backBtn() { return '<button type="button" class="btn btn-soft back" data-go="list">← All invoices</button>'; }
+
+/* ---------- list ---------- */
+function statsOf() {
+  var s = { out: 0, over: 0, paid: 0, un: 0, ov: 0, pd: 0 };
+  db.invoices.forEach(function (inv) {
+    var t = invTotals(inv).total;
+    if (inv.status === "paid") { s.paid += t; s.pd++; } else { s.out += t; s.un++; if (isOverdue(inv)) { s.over += t; s.ov++; } }
+  });
+  return s;
+}
+function filteredInvoices() {
+  var q = ui.search.trim().toLowerCase();
+  return db.invoices.filter(function (inv) {
+    if (ui.filter === "unpaid" && inv.status !== "unpaid") return false;
+    if (ui.filter === "paid" && inv.status !== "paid") return false;
+    if (ui.filter === "overdue" && !isOverdue(inv)) return false;
+    return !q || inv.customerName.toLowerCase().indexOf(q) > -1 || inv.invoiceNumber.toLowerCase().indexOf(q) > -1;
+  });
+}
+function listRowsHTML() {
+  var list = filteredInvoices();
+  if (db.invoices.length === 0) {
+    return '<div class="empty"><h2>No invoices yet</h2><p>Tap the mic and say who it\'s for, what you did, and the price — we\'ll fill in the rest.</p><p><button type="button" class="btn btn-primary" data-act="' + (canTalk() ? "new-voice" : "new") + '" style="margin-top:14px">' + ico("mic") + " Create your first invoice</button></p>" +
+      (!db.profile.businessName ? '<p>Or add <button type="button" class="btn btn-soft btn-sm" data-go="business">your business info</button> first.</p>' : "") + "</div>";
+  }
+  if (!list.length) return '<p class="foot-note">Nothing matches. Try “All” or a different search.</p>';
+  var h = '<ul class="inv-list">';
+  list.forEach(function (inv) {
+    var od = isOverdue(inv), T = invTotals(inv).total;
+    var pill = inv.status === "paid" ? '<span class="pill paid">Paid</span>' : od ? '<span class="pill overdue">Overdue</span>' : '<span class="pill unpaid">Unpaid</span>';
+    var first = inv.items[0] && inv.items[0].description ? esc(inv.items[0].description) + (inv.items.length > 1 ? " +" + (inv.items.length - 1) + " more" : "") + " · " : "";
+    h += '<li class="inv-row"><button type="button" class="inv-open" data-open="' + inv.id + '" aria-label="Open invoice ' + esc(inv.invoiceNumber) + " for " + esc(inv.customerName) + '"><span class="who">' + esc(inv.customerName) + '</span><span class="meta">' + esc(inv.invoiceNumber) + " · " + first + "Due " + esc(fmtDate(inv.dueDate)) + "</span></button>";
+    h += '<div class="inv-right"><p class="amt tabular">' + fmtMoney(T) + "</p>" + pill + "</div>";
+    h += '<div class="inv-actions"><button type="button" class="btn btn-tonal btn-sm" data-toggle="' + inv.id + '" aria-label="' + (inv.status === "paid" ? "Mark " : "Mark ") + esc(inv.invoiceNumber) + (inv.status === "paid" ? " unpaid" : " paid") + '">' + (inv.status === "paid" ? "Undo paid" : ico("check") + " Mark paid") + "</button></div></li>";
+  });
+  return h + "</ul>";
+}
+function viewList(app) {
+  var s = statsOf(), dr = readDraft(), h = "";
+  h += '<h1 class="page-title">Invoices</h1><p class="page-sub">Everything saves on this device automatically.</p>';
+  if (!db.profile.micHintDismissed && db.invoices.length === 0 && !dr) {
+    var hintAct = canTalk() ? "new-voice" : "new";
+    h += '<div class="hint-card"><div class="hint-copy"><strong>' + (canTalk() ? "Just talk it in" : "Type a sentence, we fill the invoice") + "</strong>";
+    h += "<span>Say (or type) who it's for, what you did, and how much — like “Sarah, $80 lawn care, Venmo.”</span></div><span>";
+    h += '<button type="button" class="btn btn-primary btn-sm" data-act="' + hintAct + '">' + ico("mic") + " Try it</button> ";
+    h += '<button type="button" class="btn btn-ghost btn-sm" data-act="dismiss-hint">Got it</button></span></div>';
+  }
+  if (dr && dr.form) {
+    h += '<div class="draft-card"><span><strong>Unfinished invoice</strong>' + (dr.form.customerName ? " for " + esc(dr.form.customerName) : "") + " — pick up where you left off.</span><span><button type=\"button\" class=\"btn btn-primary btn-sm\" data-act=\"resume\">Resume</button> <button type=\"button\" class=\"btn btn-ghost btn-sm\" data-act=\"discard-draft\">Discard</button></span></div>";
+  }
+  if (db.invoices.length) {
+    h += '<section class="stats" aria-label="Totals"><div class="stat"><p class="k">Still owed</p><p class="v tabular">' + fmtMoney(s.out) + '</p><p class="s">' + s.un + ' unpaid</p></div>';
+    h += '<div class="stat"><p class="k">Overdue</p><p class="v tabular' + (s.ov ? " red" : "") + '">' + fmtMoney(s.over) + '</p><p class="s">' + s.ov + ' past due</p></div>';
+    h += '<div class="stat"><p class="k">Paid</p><p class="v tabular teal">' + fmtMoney(s.paid) + '</p><p class="s">' + s.pd + " collected</p></div></section>";
+    h += '<div class="filters"><div class="chips" role="group" aria-label="Filter invoices">';
+    ["all", "unpaid", "overdue", "paid"].forEach(function (f) { h += '<button type="button" class="chip" data-filter="' + f + '" aria-pressed="' + (ui.filter === f) + '">' + f + "</button>"; });
+    h += '</div><div class="search"><label class="sr-only" for="inv-search">Search invoices</label><input id="inv-search" type="search" class="input" placeholder="Search customer or invoice #" value="' + esc(ui.search) + '" autocomplete="off"></div></div>';
+  }
+  h += '<div id="rows">' + listRowsHTML() + "</div>";
+  h += '<p class="foot-note">Stored only in this browser. Keep a backup from the <button type="button" class="btn btn-soft btn-sm" data-go="business">Business page</button>.</p>';
+  app.innerHTML = h;
+  var q = $("inv-search");
+  if (q) q.addEventListener("input", function () { ui.search = q.value; $("rows").innerHTML = listRowsHTML(); });
+}
+
+/* ---------- detail ---------- */
+function viewDetail(app, inv) {
+  if (!inv) { app.innerHTML = backBtn() + '<p class="foot-note">That invoice isn\'t here anymore.</p>'; return; }
+  var h = '<div class="detail no-print-pad">' + '<div class="no-print">' + backBtn() + "</div>";
+  h += '<h1 class="sr-only">Invoice ' + esc(inv.invoiceNumber) + " for " + esc(inv.customerName) + "</h1>";
+  h += '<div class="actions no-print"><button type="button" class="btn ' + (inv.status === "paid" ? "btn-ghost" : "btn-primary") + '" data-act="toggle-detail">' + (inv.status === "paid" ? "Mark as unpaid" : ico("check") + " Mark as paid") + "</button>";
+  h += '<button type="button" class="btn btn-tonal" data-act="print">' + ico("print") + " Print / Save PDF</button>";
+  h += '<button type="button" class="btn btn-ghost" data-act="edit">' + ico("edit") + " Edit</button>";
+  h += '<button type="button" class="btn btn-ghost" data-act="dup">' + ico("dup") + " Duplicate</button>";
+  h += '<button type="button" class="btn btn-ghost" data-act="copy">' + ico("copy") + ' Copy text</button><span class="sp"></span>';
+  if (confirmDelete) h += '<span class="confirm" role="alert">Delete for good? <button type="button" class="btn btn-danger-solid btn-sm" data-act="del-yes">Yes, delete</button><button type="button" class="btn btn-ghost btn-sm" data-act="del-no">Keep it</button></span>';
+  else h += '<button type="button" class="btn btn-danger" data-act="del">Delete</button>';
+  h += "</div>" + paperHTML(invToPaper(inv));
+  h += '<p class="hint no-print" style="margin-top:14px">To send it: tap <strong>Print / Save PDF</strong> and choose “Save as PDF”, or <strong>Copy text</strong> and paste it into a message.</p></div>';
+  app.innerHTML = h;
+}
+
+/* ---------- business ---------- */
+function refreshBizPreview() {
+  var el = $("biz-preview"); if (!el) return;
+  var pr = db.profile;
+  el.innerHTML = paperHTML({
+    customerName: "Alex Rivera", customerEmail: "", customerAddress: "",
+    invoiceNumber: pr.showNumber ? "INV-0001" : "", issueDate: todayStr(), dueDate: addDays(todayStr(), 14),
+    paidDate: "", status: "unpaid", taxRate: pr.defaultTaxRate || 0,
+    paymentInstructions: pr.paymentInstructions || "", notes: "",
+    items: [{ description: "Sample work", quantity: "1", unitPrice: "150.00" }]
+  });
+}
+function readBizFields() {
+  if (!$("biz-name")) return;
+  var pr = db.profile, n = toNum($("biz-tax").value);
+  pr.businessName = $("biz-name").value.trim();
+  pr.email = $("biz-email").value.trim();
+  pr.phone = $("biz-phone").value.trim();
+  pr.address = $("biz-addr").value.trim();
+  pr.paymentInstructions = $("biz-pay").value.trim();
+  pr.defaultTaxRate = isFinite(n) && n >= 0 && n <= 100 ? n : 0;
+  pr.showNumber = $("biz-num").checked;
+}
+function finishFirstRun(goNew) {
+  readBizFields();
+  db.profile.seen = true;
+  ui.firstRun = false;
+  saveDb();
+  if (goNew) startNew();
+  else { ui.view = "list"; render(true); }
+}
+function viewBusiness(app) {
+  var p = db.profile, first = !!ui.firstRun, h = first ? "" : backBtn();
+  if (first) h += '<p class="welcome-kicker">Welcome — let’s get you set up</p>';
+  h += '<h1 class="page-title">Your business</h1>';
+  h += first
+    ? '<p class="page-sub">This is what customers see at the top of every invoice. A logo and your name go a long way. You can change anything later.</p>'
+    : '<p class="page-sub">This shows at the top of every invoice. Changes save automatically.</p>';
+  h += '<div class="setup-layout"><div class="biz-logo">';
+  h += '<div class="logo-block"><span class="label" id="logo-lbl">Logo <span class="opt">(optional, but it looks more professional)</span></span>';
+  h += '<button type="button" class="logo-drop' + (p.logoUrl ? " has-logo" : "") + '" data-act="logo-pick" aria-labelledby="logo-lbl">';
+  if (p.logoUrl) {
+    h += '<img class="logo-thumb" src="' + esc(p.logoUrl) + '" alt="Your logo">';
+    h += '<span>Change logo</span><span class="logo-hint">PNG, JPG, WebP or GIF — we’ll resize it</span>';
+  } else {
+    h += ico("plus") + "<span>Add your logo</span><span class=\"logo-hint\">PNG, JPG, WebP or GIF — we’ll resize it to keep this file small</span>";
+  }
+  h += "</button>";
+  if (p.logoUrl) h += '<button type="button" class="btn btn-soft btn-sm" data-act="logo-remove">Remove logo</button>';
+  h += '<input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-labelledby="logo-lbl"><p class="field-msg" id="logo-err" role="alert" hidden></p></div></div>';
+  h += '<div class="biz-name"><div><label class="label" for="biz-name">Business name</label><input id="biz-name" class="input" value="' + esc(p.businessName) + '" placeholder="e.g. Your Business Name" autocomplete="organization"></div></div>';
+  h += '<div class="biz-rest"><div class="grid2"><div><label class="label" for="biz-email">Email</label><input id="biz-email" type="email" class="input" value="' + esc(p.email) + '" placeholder="you@business.com" autocomplete="email"></div>';
+  h += '<div><label class="label" for="biz-phone">Phone</label><input id="biz-phone" type="tel" class="input" value="' + esc(p.phone) + '" placeholder="(555) 555-0100" autocomplete="tel"></div></div>';
+  h += '<div><label class="label" for="biz-addr">Address <span class="opt">(optional — leave blank to keep it off your invoices)</span></label><textarea id="biz-addr" class="input" rows="2" placeholder="Street, City, State ZIP" autocomplete="street-address">' + esc(p.address) + "</textarea></div>";
+  h += '<div><label class="label" for="biz-pay">Default “how to pay”</label><textarea id="biz-pay" class="input" rows="2" placeholder="e.g. Venmo @YourBusiness">' + esc(p.paymentInstructions) + '</textarea><p class="hint">Pre-filled on every new invoice.</p></div>';
+  h += '<div style="max-width:180px"><label class="label" for="biz-tax">Default tax %</label><input id="biz-tax" class="input tabular" inputmode="decimal" value="' + esc(String(p.defaultTaxRate || 0)) + '"></div>';
+  h += '<label class="check"><input type="checkbox" id="biz-num"' + (p.showNumber ? " checked" : "") + '><span>Show the invoice number on invoices<br><span class="hint">Turn off for a simple receipt-style invoice.</span></span></label>';
+  if (first) {
+    h += '<div class="welcome-actions"><button type="button" class="btn btn-primary" data-act="first-continue">' + ico("mic") + " Looks good — make my first invoice</button>";
+    h += '<button type="button" class="skip-link" data-act="first-skip">Skip for now</button></div>';
+  } else {
+    h += '<p class="alert alert-ok" id="biz-saved" role="status" hidden>Saved.</p>';
+    h += '<details class="card" id="data-tools"><summary>Backup &amp; your data</summary><p class="hint" style="margin-top:8px">Invoices live only in this browser. If you clear browsing data or switch phones they go too, so keep a backup file.</p><div class="row-btns">';
+    h += '<button type="button" class="btn btn-ghost" data-act="backup">Download backup</button><button type="button" class="btn btn-ghost" data-act="restore">Restore from backup</button><button type="button" class="btn btn-ghost" data-act="csv">Export invoices (CSV)</button>';
+    h += '<input type="file" id="restore-file" accept="application/json,.json" hidden><button type="button" class="btn btn-danger" data-act="erase">Erase all data</button></div><p class="field-msg" id="bk-msg" role="alert" hidden></p></details>';
+  }
+  h += '</div><div class="setup-preview"><p class="kicker">Live preview</p><div id="biz-preview"></div><p class="hint">A sample invoice — your logo and name show up as you type.</p></div></div>';
+  app.innerHTML = h;
+  refreshBizPreview();
+  var saved = $("biz-saved"), t;
+  function persist() {
+    readBizFields();
+    if (!ui.firstRun) db.profile.seen = true;
+    else db.profile.seen = true; /* so a reload after typing opens to the list, not setup again */
+    saveDb(); updateNav(); refreshBizPreview();
+    if (saved) { saved.hidden = false; clearTimeout(t); t = setTimeout(function () { saved.hidden = true; }, 1800); }
+  }
+  ["biz-name", "biz-email", "biz-phone", "biz-addr", "biz-pay", "biz-tax"].forEach(function (id) { $(id).addEventListener("input", persist); });
+  $("biz-num").addEventListener("change", persist);
+  $("logo-file").addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; if (f) loadLogo(f); e.target.value = ""; });
+  var rf = $("restore-file");
+  if (rf) rf.addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; if (f) restoreBackup(f); e.target.value = ""; });
+}
+
+function loadLogo(f) {
+  var err = $("logo-err"); err.hidden = true;
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { err.textContent = "Pick a PNG, JPG, WebP or GIF image."; err.hidden = false; return; }
+  var r = new FileReader();
+  r.onerror = function () { err.textContent = "That image didn't load. Try another."; err.hidden = false; };
+  r.onload = function () {
+    var img = new Image();
+    img.onerror = function () { err.textContent = "That image didn't load. Try another."; err.hidden = false; };
+    img.onload = function () {
+      var max = 480, sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      readBizFields(); db.profile.logoUrl = c.toDataURL("image/png"); if (!ui.firstRun) db.profile.seen = true; else db.profile.seen = true; saveDb(); render();
+    };
+    img.src = String(r.result);
+  };
+  r.readAsDataURL(f);
+}
+function download(name, mime, text) {
+  var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function csvCell(v) { var s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+function exportCsv() {
+  var rows = [["Invoice #", "Issued", "Due", "Customer", "Email", "Status", "Paid on", "Subtotal", "Tax", "Total", "Lines"]];
+  db.invoices.forEach(function (i) { var T = invTotals(i); rows.push([i.invoiceNumber, i.issueDate, i.dueDate, i.customerName, i.customerEmail, i.status, i.paidDate, centsStr(T.sub), centsStr(T.tax), centsStr(T.total), i.items.map(function (x) { return x.description; }).join("; ")]); });
+  download("invoices-" + todayStr() + ".csv", "text/csv", rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n"));
+}
+function restoreBackup(f) {
+  var msg = $("bk-msg"); msg.hidden = true;
+  var r = new FileReader();
+  r.onload = function () {
+    try {
+      var raw = JSON.parse(String(r.result));
+      if (!raw || !Array.isArray(raw.invoices)) throw new Error("bad");
+      var nd = cleanData(raw);
+      if (!confirm("Replace what's on this device with the backup (" + nd.invoices.length + " invoice" + (nd.invoices.length === 1 ? "" : "s") + ")?")) return;
+      db = nd; db.profile.seen = true; saveDb(); toast("Backup restored"); render();
+    } catch (e) { msg.textContent = "That doesn't look like a JustSayInvoice backup file."; msg.hidden = false; }
+  };
+  r.readAsText(f);
+}
+
+/* ---------- invoice form ---------- */
+function newForm(copy) {
+  var pr = db.profile, today = todayStr();
+  if (copy) {
+    var gap = Math.max(0, daysBetween(copy.issueDate, copy.dueDate));
+    return { editId: null, invoiceNumber: nextNumber(), issueDate: today, dueDate: addDays(today, gap), dueGiven: true, status: "unpaid", customerName: copy.customerName, customerEmail: copy.customerEmail, customerAddress: copy.customerAddress,
+      items: copy.items.map(function (i) { return { description: i.description, quantity: String(i.quantity), unitPrice: centsStr(i.unitPriceCents) }; }), taxRate: String(copy.taxRate), paymentInstructions: copy.paymentInstructions, notes: copy.notes, touched: {}, copyOf: copy.invoiceNumber };
+  }
+  return { editId: null, invoiceNumber: nextNumber(), issueDate: today, dueDate: addDays(today, 14), dueGiven: false, status: "unpaid", customerName: "", customerEmail: "", customerAddress: "",
+    items: [{ description: "", quantity: "1", unitPrice: "" }], taxRate: String(pr.defaultTaxRate || 0), paymentInstructions: pr.paymentInstructions || "", notes: "", touched: {} };
+}
+function editForm(inv) {
+  return { editId: inv.id, invoiceNumber: inv.invoiceNumber, issueDate: inv.issueDate, dueDate: inv.dueDate, dueGiven: true, status: inv.status, paidDate: inv.paidDate, customerName: inv.customerName, customerEmail: inv.customerEmail, customerAddress: inv.customerAddress,
+    items: inv.items.map(function (i) { return { description: i.description, quantity: String(i.quantity), unitPrice: centsStr(i.unitPriceCents) }; }), taxRate: String(inv.taxRate), paymentInstructions: inv.paymentInstructions, notes: inv.notes, touched: {} };
+}
+function openForm(f, text) {
+  form = f; form0 = formSnapshot(); qf = newQf(); qf.text = text || "";
+  ui.view = f.editId ? "edit" : "create"; ui.id = f.editId; render(true);
+}
+function startNew(copy) {
+  if (readDraft() && !confirm("You have an unfinished invoice. Start a new one and discard it?")) return;
+  clearDraft(); if (ui.view === "create" || ui.view === "edit") leaveForm(); clearDraft();
+  openForm(newForm(copy || null));
+}
+function resumeDraft() {
+  var d = readDraft(); if (!d || !d.form) return;
+  var f = d.form; f.touched = f.touched || {};
+  if (f.editId && !findInv(f.editId)) { clearDraft(); toast("That invoice no longer exists"); render(); return; }
+  form = f; form0 = d.form0 || ""; qf = newQf(); qf.text = d.text || "";
+  ui.view = f.editId ? "edit" : "create"; ui.id = f.editId; render(true);
+}
+function parsedItems() { return form.items.map(function (it) { var q = toNum(it.quantity), c = toNum(it.unitPrice); return { qty: isFinite(q) ? q : 0, cents: isFinite(c) ? Math.round(c * 100) : 0 }; }); }
+function formTotals() { var tr = toNum(form.taxRate); return calcTotals(parsedItems(), isFinite(tr) ? tr : 0); }
+function checklist() {
+  var hasWork = form.items.some(function (i) { return i.description.trim() && toCents(i.unitPrice) !== 0; });
+  return [
+    { l: "Customer name", d: !!form.customerName.trim() },
+    { l: "Work + amount", d: hasWork },
+    { l: "How to pay", d: !!form.paymentInstructions.trim() },
+    { l: "Due date", d: form.dueGiven && validIso(form.dueDate) },
+    { l: "Email (optional)", d: /\S+@\S+\.\S+/.test(form.customerEmail.trim()) },
+    { l: "Address (optional)", d: !!form.customerAddress.trim() },
+    { l: "Note (optional)", d: !!form.notes.trim() }
+  ];
+}
+function viewForm(app) {
+  if (!form) { ui.view = "list"; return viewList(app); }
+  var isEdit = !!form.editId, f = form, pr = db.profile, h = "";
+  var talk = canTalk();
+  h += backBtn().replace("data-go=\"list\"", "data-act=\"leave\"") + '<h1 class="page-title">' + (isEdit ? "Edit " + esc(f.invoiceNumber) : f.copyOf ? "Copy of " + esc(f.copyOf) : "New invoice") + "</h1>";
+  h += '<div class="form-layout"><div class="stack">';
+  h += '<section class="voice-hero' + (talk ? "" : " no-speech") + '" aria-labelledby="voice-h">';
+  if (talk) {
+    h += '<p class="voice-prompt" id="voice-h">Tap and say who, what, and how much</p>';
+    h += '<p class="voice-ex" id="qf-example">“' + EXAMPLES[0] + '”</p>';
+    h += '<button type="button" class="mic-hero" id="qf-mic" aria-pressed="false" aria-label="Tap to talk">' + ico("mic") + '<span class="mic-lab">Tap to talk</span></button>';
+  } else {
+    h += '<p class="voice-prompt" id="voice-h">Type who, what, and how much</p>';
+    h += '<p class="voice-ex" id="qf-example">“' + EXAMPLES[0] + '”</p>';
+    h += '<p class="voice-fallback">Voice isn\'t available in this browser. Type a sentence below — we\'ll fill in the invoice the same way.</p>';
+    h += '<button type="button" class="mic-hero" id="qf-mic" hidden aria-pressed="false" aria-label="Talk">' + ico("mic") + '<span class="mic-lab">Tap to talk</span></button>';
+  }
+  h += '<p class="listen" id="qf-listen" role="status" hidden><span class="pulse" aria-hidden="true"></span>Listening… tap the mic to stop</p>';
+  h += '<p class="qf-msg" id="qf-micnote" role="status" hidden></p>';
+  h += '<div class="transcript-wrap"><label class="label" for="qf-text">' + (talk ? "What we heard" : "Describe the invoice") + '</label>';
+  h += '<textarea id="qf-text" class="input transcript" rows="3" placeholder="Customer, work, price, how they pay, when it\'s due…"></textarea>';
+  h += '<div class="qf-actions"><button type="button" class="btn btn-accent" id="qf-fill" disabled>Fill in my invoice</button></div></div>';
+  h += '<p class="qf-msg ok" id="qf-done" role="status" hidden></p><p class="qf-msg err" id="qf-err" role="alert" hidden>Couldn\'t pick anything out of that — try adding the customer, the work and a price.</p>';
+  h += '<div class="checklist" id="qf-check" aria-label="Checklist"></div>';
+  if (talk) h += '<p class="hint">Typing stays on your device. “Talk” uses your browser\'s speech service (in Chrome that is Google\'s), so your voice leaves the page — skip it if that matters.</p>';
+  h += "</section>";
+
+  h += '<div class="type-fallback">';
+  h += '<section aria-labelledby="s-det"><h2 id="s-det" class="section-title">Or type it in</h2><p class="page-sub" style="margin-top:-4px">Fix anything we missed. The preview updates as you go.</p><div class="grid2">';
+  h += '<div><label class="label" for="f-num">Invoice number</label><input id="f-num" class="input" value="' + esc(f.invoiceNumber) + '" maxlength="40"></div>';
+  h += '<div><label class="label" for="f-status">Status</label><select id="f-status" class="input"><option value="unpaid"' + (f.status === "unpaid" ? " selected" : "") + '>Unpaid</option><option value="paid"' + (f.status === "paid" ? " selected" : "") + ">Paid</option></select></div>";
+  h += '<div><label class="label" for="f-issue">Invoice date</label><input id="f-issue" type="date" class="input" value="' + esc(f.issueDate) + '"></div>';
+  h += '<div><label class="label" for="f-due">Due date</label><input id="f-due" type="date" class="input" value="' + esc(f.dueDate) + '"></div></div></section>';
+
+  h += '<section aria-labelledby="s-cust"><h2 id="s-cust" class="section-title">Customer</h2><div class="col">';
+  h += '<div><label class="label" for="f-name">Name <span aria-hidden="true">*</span></label><input id="f-name" class="input" value="' + esc(f.customerName) + '" placeholder="e.g. Sarah Johnson" autocomplete="off" required maxlength="120"></div>';
+  h += '<div class="grid2"><div><label class="label" for="f-email">Email <span class="opt">(optional)</span></label><input id="f-email" type="email" class="input" value="' + esc(f.customerEmail) + '" placeholder="name@email.com" autocomplete="off" maxlength="200"></div>';
+  h += '<div><label class="label" for="f-addr">Address <span class="opt">(optional)</span></label><input id="f-addr" class="input" value="' + esc(f.customerAddress) + '" placeholder="Street, City, State ZIP" autocomplete="off" maxlength="300"></div></div></div></section>';
+
+  h += '<section aria-labelledby="s-work"><h2 id="s-work" class="section-title">What you did</h2><div class="col" id="items"></div>';
+  h += '<button type="button" class="btn-add" id="add-line" style="margin-top:12px">+ Add another line</button>';
+  h += '<div class="totals-row"><div style="width:130px"><label class="label" for="f-tax">Tax % <span class="opt">(if any)</span></label><input id="f-tax" class="input tabular" inputmode="decimal" value="' + esc(f.taxRate) + '" placeholder="0"></div><div class="totals" id="totals" aria-live="polite"></div></div></section>';
+
+  h += '<section aria-labelledby="s-pay"><h2 id="s-pay" class="section-title">How to pay &amp; notes</h2><div class="col">';
+  h += '<div><label class="label" for="f-pay">How to pay</label><textarea id="f-pay" class="input" rows="2" placeholder="e.g. Venmo @YourBusiness" maxlength="500">' + esc(f.paymentInstructions) + "</textarea></div>";
+  h += '<div><label class="label" for="f-notes">Notes <span class="opt">(optional)</span></label><textarea id="f-notes" class="input" rows="2" placeholder="e.g. Thank you!" maxlength="1000">' + esc(f.notes) + "</textarea></div></div></section>";
+  if (!pr.businessName) h += '<p class="hint">Tip: add your details under <button type="button" class="btn btn-soft btn-sm" data-act="to-biz">Business</button> so they appear on every invoice.</p>';
+  h += '<p class="alert alert-err" id="f-error" role="alert" hidden></p>';
+  h += '<div class="savebar no-print"><div class="tot">Total<b class="tabular" id="bar-total"></b></div><div style="display:flex;gap:10px"><button type="button" class="btn btn-ghost" data-act="cancel">Cancel</button><button type="button" class="btn btn-primary" id="f-save">' + (isEdit ? "Save changes" : "Save invoice") + "</button></div></div>";
+  h += '</div></div><div class="preview-col"><p class="kicker no-print">Preview</p><div id="preview"></div></div></div>';
+  app.innerHTML = h;
+
+  $("qf-text").value = qf.text; $("qf-fill").disabled = qf.text.trim().length < 3;
+  renderItems(); refreshBits();
+  wireForm();
+  startExamples();
+  if (ui.wantListen) {
+    ui.wantListen = false;
+    if (talk) setTimeout(function () { if (qf && $("qf-mic") && !$("qf-mic").hidden) toggleMic(); }, 200);
+  }
+}
+function setVal(id, v) { var el = $(id); if (el) el.value = v; }
+function refreshBits() {
+  if (!form) return;
+  var pv = $("preview"); if (pv) pv.innerHTML = paperHTML({ customerName: form.customerName, customerEmail: form.customerEmail, customerAddress: form.customerAddress, invoiceNumber: form.invoiceNumber, issueDate: form.issueDate, dueDate: form.dueDate, paidDate: form.status === "paid" ? (form.paidDate || todayStr()) : "", status: form.status, taxRate: toNum(form.taxRate) || 0, paymentInstructions: form.paymentInstructions, notes: form.notes, items: form.items });
+  var T = formTotals(), tr = toNum(form.taxRate) || 0, tot = $("totals");
+  if (tot) tot.innerHTML = "<p>Subtotal " + '<span class="tabular">' + fmtMoney(T.sub) + "</span></p>" + (tr > 0 ? "<p>Tax <span class=\"tabular\">" + fmtMoney(T.tax) + "</span></p>" : "") + '<p class="grand serif">Total <span class="tabular">' + fmtMoney(T.total) + "</span></p>";
+  var bt = $("bar-total"); if (bt) bt.textContent = fmtMoney(T.total);
+  document.querySelectorAll("[data-line-total]").forEach(function (el) { var it = parsedItems()[+el.getAttribute("data-line-total")]; if (it) el.textContent = fmtMoney(lineCents(it.qty, it.cents)); });
+  refreshChecklist(); scheduleDraft();
+}
+function refreshChecklist() {
+  var box = $("qf-check"); if (!box || !form) return;
+  var c = checklist(), n = c.filter(function (x) { return x.d; }).length;
+  var h = '<div class="cl-head"><span>' + (n >= 2 && c[0].d && c[1].d ? "You've got the essentials" : "Still need the essentials") + '</span><span class="n tabular">' + n + " of " + c.length + '</span></div><div class="bar" aria-hidden="true"><div style="width:' + Math.round(n / c.length * 100) + '%"></div></div><ul class="cl">';
+  c.forEach(function (x) { h += '<li class="' + (x.d ? "done" : "") + '"><span class="ring" aria-hidden="true">' + (x.d ? "✓" : "") + "</span><span>" + esc(x.l) + '<span class="sr-only">' + (x.d ? " — done" : " — not yet") + "</span></span></li>"; });
+  box.innerHTML = h + "</ul>";
+}
+function renderItems() {
+  var wrap = $("items"); if (!wrap) return;
+  var ps = parsedItems(), h = "";
+  form.items.forEach(function (it, i) {
+    h += '<div class="item-card"><div class="item-top"><div><label class="sr-only" for="it-d-' + i + '">Description, line ' + (i + 1) + '</label><input id="it-d-' + i + '" class="input" data-item="description" data-idx="' + i + '" value="' + esc(it.description) + '" placeholder="' + (i === 0 ? "e.g. Deep cleaning" : "Description") + '" maxlength="500"></div>';
+    if (form.items.length > 1) h += '<button type="button" class="item-remove" data-remove="' + i + '" aria-label="Remove line ' + (i + 1) + '">×</button>';
+    h += '</div><div class="item-nums"><div><label class="mini" for="it-q-' + i + '">QTY</label><input id="it-q-' + i + '" class="input tabular" inputmode="decimal" data-item="quantity" data-idx="' + i + '" value="' + esc(it.quantity) + '"></div>';
+    h += '<div><label class="mini" for="it-p-' + i + '">PRICE $</label><input id="it-p-' + i + '" class="input tabular" inputmode="decimal" data-item="unitPrice" data-idx="' + i + '" value="' + esc(it.unitPrice) + '" placeholder="0.00"></div>';
+    h += '<div class="amt-cell"><span class="mini">AMOUNT</span><span class="tabular" data-line-total="' + i + '">' + fmtMoney(lineCents(ps[i].qty, ps[i].cents)) + "</span></div></div></div>";
+  });
+  wrap.innerHTML = h;
+  wrap.querySelectorAll("[data-item]").forEach(function (inp) {
+    inp.addEventListener("input", function () { form.items[+inp.getAttribute("data-idx")][inp.getAttribute("data-item")] = inp.value; form.touched.items = true; inp.removeAttribute("aria-invalid"); refreshBits(); });
+  });
+}
+function wireForm() {
+  var ta = $("qf-text"), fill = $("qf-fill");
+  function bind(id, key, extra) {
+    var el = $(id); if (!el) return;
+    el.addEventListener("input", function () { form[key] = el.value; form.touched[key] = true; el.removeAttribute("aria-invalid"); if (extra) extra(el); refreshBits(); });
+  }
+  bind("f-num", "invoiceNumber"); bind("f-name", "customerName"); bind("f-email", "customerEmail"); bind("f-addr", "customerAddress");
+  bind("f-tax", "taxRate"); bind("f-pay", "paymentInstructions"); bind("f-notes", "notes");
+  bind("f-issue", "issueDate", function (el) { if (!form.editId && !form.touched.dueDate && el.value && form.dueDate <= el.value) { form.dueDate = addDays(el.value, 14); setVal("f-due", form.dueDate); } });
+  bind("f-due", "dueDate", function () { form.dueGiven = true; });
+  $("f-status").addEventListener("change", function (e) { form.status = e.target.value; if (form.status === "paid" && !form.paidDate) form.paidDate = todayStr(); refreshBits(); });
+
+  var timer = null;
+  function onText() {
+    qf.text = ta.value; qf.baseText = ta.value;
+    fill.disabled = qf.text.trim().length < 3;
+    ["qf-done", "qf-err"].forEach(function (id) { $(id).hidden = true; });
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (qf && qf.text.trim().length >= 12) { applyParsed(parseText(qf.text, todayStr()), false); } }, 900);
+    scheduleDraft();
+  }
+  ta.addEventListener("input", onText);
+  ta.addEventListener("change", function () { if (ta.value !== qf.text) onText(); });   // keyboard voice typing sometimes only fires "change"
+  ta.addEventListener("compositionend", function () { if (ta.value !== qf.text) onText(); });
+  fill.addEventListener("click", function () {
+    stopMic(); clearTimeout(timer);
+    var p = parseText(qf.text, todayStr()), got = applyParsed(p, true);
+    if (got.length) { $("qf-done").textContent = "Filled in: " + got.join(", ") + ". Check the boxes below, then save."; $("qf-done").hidden = false; $("qf-err").hidden = true; }
+    else { $("qf-err").hidden = false; $("qf-done").hidden = true; }
+  });
+  $("qf-mic").addEventListener("click", toggleMic);
+  if (embedded()) showMicNote("Inside another app, “Talk” may not work — use your keyboard's mic button in the box instead.", false);
+  $("add-line").addEventListener("click", function () { form.items.push({ description: "", quantity: "1", unitPrice: "" }); form.touched.items = true; renderItems(); refreshBits(); var l = $("it-d-" + (form.items.length - 1)); if (l) l.focus(); });
+  $("items").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-remove]"); if (!b) return;
+    var i = +b.getAttribute("data-remove"); form.items.splice(i, 1); form.touched.items = true; renderItems(); refreshBits();
+    var f = $("it-d-" + Math.min(i, form.items.length - 1)); if (f) f.focus();
+  });
+  $("f-save").addEventListener("click", saveForm);
+}
+/* Fill the form from parsed words. Without `force`, never overwrite something the user typed by hand. */
+function applyParsed(p, force) {
+  var got = [];
+  function put(key, val, id, label) { if (!val) return; if (!force && form.touched[key]) return; form[key] = val; setVal(id, val); got.push(label); }
+  put("customerName", p.customerName, "f-name", "customer");
+  put("customerEmail", p.customerEmail, "f-email", "email");
+  put("customerAddress", p.customerAddress, "f-addr", "address");
+  if (p.dueDate && (force || !form.touched.dueDate)) { form.dueDate = p.dueDate; form.dueGiven = true; setVal("f-due", p.dueDate); got.push("due date"); }
+  if (p.taxRate > 0 && (force || !form.touched.taxRate)) { form.taxRate = String(p.taxRate); setVal("f-tax", form.taxRate); got.push("tax"); }
+  put("paymentInstructions", p.paymentInstructions, "f-pay", "how to pay");
+  put("notes", p.notes, "f-notes", "note");
+  if (p.items.length && p.items.some(function (i) { return i.unitPriceCents > 0 || i.description; }) && (force || !form.touched.items)) {
+    form.items = p.items.map(function (i) { return { description: i.description, quantity: String(i.quantity), unitPrice: i.unitPriceCents ? centsStr(i.unitPriceCents) : "" }; });
+    renderItems(); got.push(p.items.length + (p.items.length === 1 ? " line" : " lines"));
+  }
+  refreshBits();
+  return got;
+}
+function saveForm() {
+  var f = form, err = $("f-error");
+  function fail(msg, id) { err.textContent = msg; err.hidden = false; var el = id && $(id); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } else err.scrollIntoView({ block: "center" }); return false; }
+  err.hidden = true;
+  if (!f.customerName.trim()) return fail("Add the customer's name.", "f-name");
+  if (!validIso(f.issueDate)) return fail("Pick the invoice date.", "f-issue");
+  if (!validIso(f.dueDate)) return fail("Pick a due date.", "f-due");
+  if (f.dueDate < f.issueDate) return fail("The due date is before the invoice date.", "f-due");
+  var num = f.invoiceNumber.trim();
+  if (db.profile.showNumber && !num) return fail("Add an invoice number (or turn invoice numbers off under Business).", "f-num");
+  if (num && db.invoices.some(function (i) { return i.id !== f.editId && i.invoiceNumber.toLowerCase() === num.toLowerCase(); })) return fail("Another invoice already uses " + num + ". Pick a different number.", "f-num");
+  var tr = toNum(f.taxRate); if (!isFinite(tr) || tr < 0 || tr > 100) return fail("Tax should be a number from 0 to 100.", "f-tax");
+  var lines = [];
+  for (var i = 0; i < f.items.length; i++) {
+    var it = f.items[i], blank = !it.description.trim() && !String(it.unitPrice).trim();
+    if (blank) continue;
+    var q = toNum(it.quantity), pr = toNum(it.unitPrice);
+    if (!it.description.trim()) return fail("Line " + (i + 1) + " needs a description.", "it-d-" + i);
+    if (!isFinite(q) || q <= 0) return fail("Line " + (i + 1) + ": quantity must be a number above 0.", "it-q-" + i);
+    if (!isFinite(pr)) return fail("Line " + (i + 1) + ": the price isn't a number.", "it-p-" + i);
+    lines.push({ description: it.description.trim(), quantity: q, unitPriceCents: Math.round(pr * 100) });
+  }
+  if (!lines.length) return fail("Add at least one line with a description and price.", "it-d-0");
+  if (!lines.some(function (l) { return l.unitPriceCents !== 0; })) return fail("Every line is $0.00 — add a price.", "it-p-0");
+  var T = calcTotals(lines.map(function (l) { return { qty: l.quantity, cents: l.unitPriceCents }; }), tr);
+  if (T.total < 0) return fail("The total is below $0.00. Check for a discount that's too big.");
+  var existing = f.editId ? findInv(f.editId) : null;
+  var payload = { invoiceNumber: num, issueDate: f.issueDate, dueDate: f.dueDate, customerName: f.customerName.trim(), customerEmail: f.customerEmail.trim(), customerAddress: f.customerAddress.trim(),
+    status: f.status, notes: f.notes.trim(), paymentInstructions: f.paymentInstructions.trim(), taxRate: tr, items: lines,
+    paidDate: f.status === "paid" ? ((existing && existing.paidDate) || f.paidDate || todayStr()) : "" };
+  var id;
+  if (existing) { Object.keys(payload).forEach(function (k) { existing[k] = payload[k]; }); id = existing.id; }
+  else { id = db.nextId++; payload.id = id; db.invoices.unshift(payload); }
+  saveDb(); clearDraft(); stopMic(); form = null; qf = null;
+  ui.view = "detail"; ui.id = id; render(true); toast("Invoice saved");
+}
+
+/* ---------- voice (browser speech recognition; optional) ---------- */
+function newQf() { return { text: "", baseText: "", rec: null, listening: false, starting: false, want: false, blocked: false, restarts: 0, session: 0, Ctor: null }; }
+function embedded() { try { return window.self !== window.top; } catch (e) { return true; } }
+function showMicNote(msg, isErr) { var n = $("qf-micnote"); if (!n) return; n.textContent = msg || ""; n.className = "qf-msg" + (isErr ? " err" : ""); n.hidden = !msg; }
+function micUI() {
+  var b = $("qf-mic"), l = $("qf-listen"); if (!b || !qf) return;
+  var on = qf.listening || qf.starting;
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.classList.toggle("mic-on", !!qf.listening);
+  b.classList.toggle("mic-starting", !!qf.starting);
+  var lab = b.querySelector(".mic-lab");
+  var label = qf.listening ? "Listening… tap to stop" : qf.starting ? "Starting…" : "Tap to talk";
+  if (lab) lab.textContent = label;
+  b.setAttribute("aria-label", label);
+  if (l) l.hidden = !qf.listening;
+  var hero = document.querySelector(".voice-hero");
+  if (hero) hero.classList.toggle("is-listening", !!qf.listening);
+}
+function stopMic() {
+  if (qf) { qf.want = false; qf.starting = false; qf.session++; if (qf.rec) { try { qf.rec.stop(); } catch (e) {} } qf.listening = false; micUI(); }
+}
+function micBlockedMsg() { return embedded() ? "“Talk” can't use the mic inside another app. Use your keyboard's mic button, or open this page directly in Chrome or Safari." : "The mic is blocked for this site. Allow it in your browser's site settings, or use your keyboard's mic button."; }
+function toggleMic() {
+  if (qf.listening || qf.starting || qf.want) { stopMic(); return; }
+  showMicNote("");
+  var C = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!C) { showMicNote("Voice typing isn't available in this browser. Type in the box, or use your keyboard's mic button.", false); return; }
+  qf.Ctor = C;
+  var go = function () { qf.baseText = qf.text; qf.blocked = false; qf.restarts = 0; qf.want = true; qf.session++; startRec(); micUI(); };
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "microphone" }).then(function (st) { if (st && st.state === "denied") { qf.blocked = true; showMicNote(micBlockedMsg(), true); micUI(); } else go(); }, go);
+      return;
+    }
+  } catch (e) {}
+  go();
+}
+function startRec() {
+  var rec = new qf.Ctor(); qf.starting = true; rec.lang = "en-US"; rec.interimResults = true; rec.continuous = true;
+  rec.onstart = function () { qf.starting = false; qf.listening = true; micUI(); };
+  rec.onresult = function (e) {
+    var s = ""; for (var i = 0; i < e.results.length; i++) s += (e.results[i][0] ? e.results[i][0].transcript : "") + " ";
+    s = s.replace(/\s+/g, " ").trim(); if (!s) return;
+    qf.restarts = 0; var base = qf.baseText.trim(); qf.text = base ? base + " " + s : s;
+    var ta = $("qf-text"); if (ta) ta.value = qf.text;
+    var fb = $("qf-fill"); if (fb) fb.disabled = qf.text.trim().length < 3;
+    clearTimeout(qf.t); qf.t = setTimeout(function () { if (form && qf.text.trim().length >= 12) applyParsed(parseText(qf.text, todayStr()), false); }, 900);
+    scheduleDraft();
+  };
+  rec.onend = function () {
+    qf.listening = false; qf.starting = false; qf.baseText = qf.text;
+    if (qf.want && !qf.blocked) {
+      if (++qf.restarts <= 6) { var g = qf.session; setTimeout(function () { if (qf.want && qf.session === g) startRec(); }, 250); }
+      else { qf.want = false; showMicNote("The mic kept stopping. Tap Talk to retry, or type.", true); }
+    }
+    micUI();
+  };
+  rec.onerror = function (e) {
+    var c = e && e.error ? String(e.error) : ""; qf.listening = false; qf.starting = false;
+    if (c === "not-allowed" || c === "service-not-allowed") { qf.blocked = true; qf.want = false; showMicNote(micBlockedMsg(), true); }
+    else if (c === "audio-capture") { qf.want = false; showMicNote("No microphone found. Type in the box instead.", true); }
+    else if (c === "network") { qf.want = false; showMicNote("Voice needs an internet connection. Retry, or type.", true); }
+    else if (c !== "aborted" && c !== "no-speech" && c !== "") { qf.want = false; showMicNote("Voice stopped. Tap Talk to retry, or type.", true); }
+    micUI();
+  };
+  qf.rec = rec;
+  try { rec.start(); } catch (e) { qf.starting = false; qf.want = false; showMicNote("Couldn't start the mic. Type in the box instead.", true); }
+  micUI();
+}
+
+/* ---------- global click handling ---------- */
+function copyText(text) {
+  function fallback() { var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove(); toast(ok ? "Copied" : "Couldn't copy — select the text on the invoice instead"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fallback); else fallback();
+}
+function toggleStatus(inv) { inv.status = inv.status === "paid" ? "unpaid" : "paid"; inv.paidDate = inv.status === "paid" ? todayStr() : ""; saveDb(); }
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-go],[data-act],[data-open],[data-toggle],[data-filter]");
+  if (!el) return;
+  if (el.hasAttribute("data-go")) { go(el.getAttribute("data-go")); return; }
+  if (el.hasAttribute("data-open")) { go("detail", +el.getAttribute("data-open")); return; }
+  if (el.hasAttribute("data-filter")) { ui.filter = el.getAttribute("data-filter"); render(); return; }
+  if (el.hasAttribute("data-toggle")) { var iv = findInv(+el.getAttribute("data-toggle")); if (iv) { toggleStatus(iv); render(); } return; }
+  var a = el.getAttribute("data-act"), inv = ui.view === "detail" ? findInv(ui.id) : null;
+  switch (a) {
+    case "new": ui.wantListen = false; startNew(); break;
+    case "new-voice":
+      ui.wantListen = true;
+      startNew();
+      if (ui.view !== "create" && ui.view !== "edit") ui.wantListen = false;
+      break;
+    case "dismiss-hint":
+      db.profile.micHintDismissed = true; db.profile.seen = true; saveDb(); render();
+      break;
+    case "first-continue":
+      finishFirstRun(true);
+      break;
+    case "first-skip":
+      finishFirstRun(false);
+      break;
+    case "resume": resumeDraft(); break;
+    case "discard-draft": if (confirm("Discard your unfinished invoice?")) { clearDraft(); render(); } break;
+    case "leave": go("list"); break;
+    case "cancel": if (!formDirty() || confirm("Discard your changes to this invoice?")) { var back = form && form.editId ? form.editId : null; clearDraft(); form = null; stopMic(); qf = null; ui.view = back ? "detail" : "list"; ui.id = back; render(true); } break;
+    case "to-biz": go("business"); break;
+    case "toggle-detail": if (inv) { toggleStatus(inv); render(); } break;
+    case "print": window.print(); break;
+    case "copy": if (inv) copyText(invoiceText(inv)); break;
+    case "edit": if (inv) { var dd = readDraft(); if (dd && dd.form && dd.form.editId !== inv.id && !confirm("You have an unfinished invoice. Editing this one will discard it. Continue?")) break; if (dd && dd.form && dd.form.editId !== inv.id) clearDraft(); openForm(editForm(inv)); } break;
+    case "dup": if (inv) startNew(inv); break;
+    case "del": confirmDelete = true; render(); break;
+    case "del-no": confirmDelete = false; render(); break;
+    case "del-yes": if (inv) { db.invoices = db.invoices.filter(function (x) { return x.id !== inv.id; }); saveDb(); confirmDelete = false; ui.view = "list"; render(true); toast("Invoice deleted"); } break;
+    case "logo-pick": $("logo-file").click(); break;
+    case "logo-remove": db.profile.logoUrl = ""; saveDb(); render(); break;
+    case "backup": download("justsayinvoice-backup-" + todayStr() + ".json", "application/json", JSON.stringify({ app: "justsayinvoice", version: 1, exportedOn: todayStr(), profile: db.profile, invoices: db.invoices, nextId: db.nextId }, null, 2)); toast("Backup downloaded"); break;
+    case "restore": $("restore-file").click(); break;
+    case "csv": exportCsv(); break;
+    case "erase": if (confirm("Erase ALL invoices and business info from this device? This can't be undone. (Download a backup first if unsure.)") && confirm("Really erase everything?")) { db = { profile: blankProfile(), invoices: [], nextId: 1 }; db.profile.seen = true; saveDb(); clearDraft(); toast("Everything erased"); render(); } break;
+  }
+});
+window.addEventListener("beforeunload", function (e) { if (form && formDirty()) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: form, form0: form0, text: qf ? qf.text : "" })); } catch (x) {} } });
+
+/* ---------- start ---------- */
+loadDb();
+if (!db.profile.seen && !db.invoices.length) { ui.view = "business"; ui.firstRun = true; }
+paintBanner();
+window.InvoiceMaker = { parseText: parseText, calcTotals: calcTotals };   // handy for testing in the console
+render();
+</script>
+</body>
+</html>
