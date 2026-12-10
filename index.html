@@ -383,6 +383,15 @@ textarea.input{resize:vertical;min-height:88px;line-height:1.45}
 .item-nums{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;margin-top:8px;align-items:end}
 .mini{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.08em;margin-bottom:4px}
 .amt-cell{text-align:right;padding-bottom:10px;font-weight:700;min-height:44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;letter-spacing:-.02em}
+.item-mic{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-deep);background:var(--surface);border:1px solid var(--border);transition:background .15s,color .15s}
+.item-mic .ico{width:20px;height:20px}
+.item-mic:hover{background:var(--accent-soft)}
+.item-mic.mic-on,.item-mic.mic-starting{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.item-mic.mic-on::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--accent);animation:micring 1.6s ease-out infinite}
+.item-card.is-listening{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.line-listen{margin:8px 0 0;font-size:12.5px;font-weight:650;color:var(--accent-deep);display:flex;align-items:center;gap:6px}
+.line-listen[hidden]{display:none}
+.line-listen.err{color:var(--red);font-weight:500}
 .btn-add{width:100%;border:1px dashed var(--border);color:var(--accent-deep);min-height:48px;border-radius:16px;font-weight:650;background:transparent}
 .btn-add:hover{background:var(--accent-soft);border-color:transparent}
 .totals-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:14px}
@@ -537,7 +546,7 @@ main.list-pad{padding-bottom:188px}
 @media print{
   @page{margin:14mm}
   body{background:#fff!important}
-  .no-print,.privacy-note,.topbar,.banner,#toast,.savebar,.fab-mic{display:none!important}
+  .no-print,.privacy-note,.item-mic,.line-listen,.topbar,.banner,#toast,.savebar,.fab-mic{display:none!important}
   main{padding:0;max-width:none}
   .paper{box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
   .detail{max-width:none}
@@ -1362,7 +1371,7 @@ function go(view, id) {
   ui.view = view; ui.id = id == null ? null : id; confirmDelete = false;
   render(true);
 }
-function leaveForm() { stopMic(); stopExamples(); if (form) { clearTimeout(draftTimer); if (formDirty()) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: form, form0: form0, text: qf ? qf.text : "" })); } catch (e) {} } else clearDraft(); } form = null; qf = null; }
+function leaveForm() { stopMic(); stopLineMic(false); stopExamples(); if (form) { clearTimeout(draftTimer); if (formDirty()) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: form, form0: form0, text: qf ? qf.text : "" })); } catch (e) {} } else clearDraft(); } form = null; qf = null; }
 function render(focusTop) {
   var app = $("app");
   app.classList.toggle("has-bar", ui.view === "create" || ui.view === "edit");
@@ -1712,12 +1721,14 @@ function renderItems() {
   var ps = parsedItems(), h = "";
   form.items.forEach(function (it, i) {
     h += '<div class="item-card"><div class="item-top"><div><label class="sr-only" for="it-d-' + i + '">Description, line ' + (i + 1) + '</label><input id="it-d-' + i + '" class="input" data-item="description" data-idx="' + i + '" value="' + esc(it.description) + '" placeholder="' + (i === 0 ? "e.g. Deep cleaning" : "Description") + '" maxlength="500"></div>';
+    if (canTalk()) h += '<button type="button" class="item-mic no-print" data-line-mic="' + i + '" aria-pressed="false" aria-label="Say line ' + (i + 1) + '" title="Say this line">' + ico("mic") + '</button>';
     if (form.items.length > 1) h += '<button type="button" class="item-remove" data-remove="' + i + '" aria-label="Remove line ' + (i + 1) + '">×</button>';
-    h += '</div><div class="item-nums"><div><label class="mini" for="it-q-' + i + '">QTY</label><input id="it-q-' + i + '" class="input tabular" inputmode="decimal" data-item="quantity" data-idx="' + i + '" value="' + esc(it.quantity) + '"></div>';
+    h += '</div><p class="line-listen no-print" data-line-status="' + i + '" role="status" hidden></p><div class="item-nums"><div><label class="mini" for="it-q-' + i + '">QTY</label><input id="it-q-' + i + '" class="input tabular" inputmode="decimal" data-item="quantity" data-idx="' + i + '" value="' + esc(it.quantity) + '"></div>';
     h += '<div><label class="mini" for="it-p-' + i + '">PRICE $</label><input id="it-p-' + i + '" class="input tabular" inputmode="decimal" data-item="unitPrice" data-idx="' + i + '" value="' + esc(it.unitPrice) + '" placeholder="0.00"></div>';
     h += '<div class="amt-cell"><span class="mini">AMOUNT</span><span class="tabular" data-line-total="' + i + '">' + fmtMoney(lineCents(ps[i].qty, ps[i].cents)) + "</span></div></div></div>";
   });
   wrap.innerHTML = h;
+  lineMicUI();
   wrap.querySelectorAll("[data-item]").forEach(function (inp) {
     inp.addEventListener("input", function () { form.items[+inp.getAttribute("data-idx")][inp.getAttribute("data-item")] = inp.value; form.touched.items = true; inp.removeAttribute("aria-invalid"); refreshBits(); });
   });
@@ -1756,8 +1767,11 @@ function wireForm() {
   if (embedded()) showMicNote("Inside another app, “Talk” may not work — use your keyboard's mic button in the box instead.", false);
   $("add-line").addEventListener("click", function () { form.items.push({ description: "", quantity: "1", unitPrice: "" }); form.touched.items = true; renderItems(); refreshBits(); var l = $("it-d-" + (form.items.length - 1)); if (l) l.focus(); });
   $("items").addEventListener("click", function (e) {
+    var mb = e.target.closest("[data-line-mic]"); if (mb) { toggleLineMic(+mb.getAttribute("data-line-mic"), mb); return; }
     var b = e.target.closest("[data-remove]"); if (!b) return;
-    var i = +b.getAttribute("data-remove"); form.items.splice(i, 1); form.touched.items = true; renderItems(); refreshBits();
+    var i = +b.getAttribute("data-remove");
+    if (lm.active) { if (i === lm.idx) stopLineMic(false); else if (i < lm.idx) lm.idx--; }
+    form.items.splice(i, 1); form.touched.items = true; renderItems(); refreshBits();
     var f = $("it-d-" + Math.min(i, form.items.length - 1)); if (f) f.focus();
   });
   $("f-save").addEventListener("click", saveForm);
@@ -1840,6 +1854,7 @@ function stopMic() {
 }
 function micBlockedMsg() { return embedded() ? "“Talk” can't use the mic inside another app. Use your keyboard's mic button, or open this page directly in Chrome or Safari." : "The mic is blocked for this site. Allow it in your browser's site settings, or use your keyboard's mic button."; }
 function toggleMic() {
+  stopLineMic(true);
   if (qf.listening || qf.starting || qf.want) { stopMic(); return; }
   showMicNote("");
   var C = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1885,6 +1900,154 @@ function startRec() {
   qf.rec = rec;
   try { rec.start(); } catch (e) { qf.starting = false; qf.want = false; showMicNote("Couldn't start the mic. Type in the box instead.", true); }
   micUI();
+}
+
+/* ---------- one line, spoken: "oil change, 1 at 45 dollars" / "4 hours at $65 an hour" ---------- */
+function parseLinePhrase(raw) {
+  var out = { description: "", hasDescription: false, quantity: null, unitPriceCents: null };
+  var NUMW = "(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)";
+  var t = " " + String(raw || "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim() + " ";
+  t = normalizeNumberWords(t);
+  // number words before "each" / "apiece" / "at $" too ("two at thirty each")
+  t = t.replace(new RegExp("\\b" + NUMW + "(?:[\\s-]+(?:and\\s+)?" + NUMW + ")*(?=\\s*(?:each|apiece|a\\s+piece|at\\b|@|x\\b|×))", "gi"), function (m) { var n = wordsToNumber(m); return n == null ? m : String(n); });
+  t = t.replace(/\s+/g, " ").trim();
+  if (!t) return out;
+  function setDesc(d) { d = cleanLineDesc(d); if (d) { out.description = d; out.hasDescription = true; } }
+
+  // 1) "N at $M [each|dollars]"  (not hours)
+  var hourlyAfter = "(?!\\s*(?:(?:hours?|hrs?|dollars?|bucks)\\s+)?(?:(?:an|a|per)\\s+(?:hours?|hrs?)|\\/\\s*hr)\\b)";
+  var unit = new RegExp("^(.*?)[\\s,]*(?<![\\d.$])(\\d+(?:\\.\\d+)?)\\s*(?:x|×|@|at)\\s*\\$?\\s*(\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:dollars?|bucks)?\\s*(?:each|apiece|a\\s+piece)?\\s*" + hourlyAfter + "[\\s.!]*$", "i").exec(t);
+  var hourlyInside = unit && /\b(?:hours?|hrs?)\s*$/i.test(unit[1]) ;
+  if (unit && !hourlyInside) {
+    out.quantity = parseFloat(unit[2]) || 1;
+    out.unitPriceCents = toCents(unit[3]);
+    setDesc(unit[1]);
+    return out;
+  }
+
+  // 1b) "2 brake pads at 30 each" / "two tires at 80 dollars"
+  var lead = new RegExp("^(\\d+(?:\\.\\d+)?)\\s+(?!(?:hours?|hrs?)\\b)(.+?)\\s+(?:x|×|@|at)\\s*\\$?\\s*(\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:dollars?|bucks)?\\s*(?:each|apiece|a\\s+piece)?\\s*" + hourlyAfter + "[\\s.!]*$", "i").exec(t.replace(new RegExp("^" + NUMW + "\\b", "i"), function (m) { var n = wordsToNumber(m); return n == null ? m : String(n); }));
+  if (lead && !/\b(?:hours?|hrs?)\b/i.test(lead[2])) {
+    out.quantity = parseFloat(lead[1]) || 1;
+    out.unitPriceCents = toCents(lead[3]);
+    setDesc(lead[2]);
+    return out;
+  }
+
+  // 2) reuse the full parser (hours x rate, $ amounts, "N dollars", misheard "35 hours an hour")
+  var p = parseText(t, todayStr()), items = p.items || [];
+  var moneySaid = /\$|\b\d[\d,]*(?:\.\d+)?\s*(?:dollars?|bucks)\b|\b(?:an|a|per)\s+(?:hours?|hrs?)\b|\/\s*hr\b|\bhourly\b/i.test(t);
+  var hoursSaid = /(?:(?:it\s+)?took|worked|spent)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b|\b\d+(?:\.\d+)?\s*(?:hours?|hrs?)\s+of\s+(?:work|labor)\b|\b\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b(?!\s*(?:(?:hours?|hrs?|dollars?|bucks)\s+)?(?:an|a|per)\s+(?:hours?|hrs?))/i.test(t);
+  if (items.length) {
+    var it = items[0];
+    if (moneySaid && it.unitPriceCents > 0) out.unitPriceCents = it.unitPriceCents;
+    if (hoursSaid && it.quantity > 0) out.quantity = it.quantity;
+    var d = it.description || "";
+    if (/^\d+(?:\.\d+)?$/.test(d)) d = "";
+    // a name the full parser pulled out is usually the start of the line ("oil change, 1 at 45 dollars")
+    if (!d && p.customerName) d = p.customerName;
+    if (/^(?:labor|work)$/i.test(d) && !new RegExp("\\b" + d + "\\b", "i").test(t)) d = "";
+    setDesc(d);
+  } else {
+    setDesc(t);
+  }
+  return out;
+}
+function cleanLineDesc(s) {
+  var raw = String(s || "").replace(/[,;:]+/g, " ");
+  var d = cleanDesc(raw);
+  if (!d && /^\s*(?:the\s+)?labor\b/i.test(raw)) return "Labor";
+  return d;
+}
+
+/* ---------- per-line mic (same Web Speech setup as the main mic; only one mic at a time) ---------- */
+var lm = { active: false, idx: -1, rec: null, Ctor: null, text: "", baseText: "", listening: false, starting: false, want: false, session: 0, restarts: 0, blocked: false, msg: "", msgErr: false };
+function lineMicUI() {
+  document.querySelectorAll("[data-line-mic]").forEach(function (b) {
+    var i = +b.getAttribute("data-line-mic"), on = lm.active && lm.idx === i;
+    b.classList.toggle("mic-on", !!(on && lm.listening));
+    b.classList.toggle("mic-starting", !!(on && lm.starting && !lm.listening));
+    b.setAttribute("aria-pressed", on && (lm.listening || lm.starting) ? "true" : "false");
+    var label = on && lm.listening ? "Listening to line " + (i + 1) + "… tap to stop" : on && lm.starting ? "Starting mic for line " + (i + 1) + "…" : "Say line " + (i + 1);
+    b.setAttribute("aria-label", label); b.title = label;
+    var card = b.closest(".item-card"); if (card) card.classList.toggle("is-listening", !!(on && (lm.listening || lm.starting)));
+  });
+  document.querySelectorAll("[data-line-status]").forEach(function (st) {
+    var i = +st.getAttribute("data-line-status"), on = lm.active && lm.idx === i;
+    var txt = "", err = false;
+    if (on && lm.listening) txt = lm.text ? "Listening… “" + lm.text + "” — tap the mic to stop" : "Listening… say this line, then tap the mic to stop";
+    else if (on && lm.starting) txt = "Starting…";
+    else if (lm.msg && lm.msgIdx === i) { txt = lm.msg; err = lm.msgErr; }
+    st.textContent = txt; st.hidden = !txt; st.classList.toggle("err", err);
+  });
+}
+function stopLineMic(apply) {
+  if (!lm.active) return;
+  lm.want = false; lm.starting = false; lm.session++;
+  if (lm.rec) { try { lm.rec.stop(); } catch (e) {} }
+  lm.listening = false; lm.active = false;
+  var idx = lm.idx, txt = lm.text.trim();
+  if (apply && txt) applyLinePhrase(idx, txt);
+  lineMicUI();
+}
+function applyLinePhrase(idx, txt) {
+  if (!form || !form.items[idx]) return;
+  var r = parseLinePhrase(txt), it = form.items[idx], changed = [];
+  if (r.hasDescription) { it.description = r.description; changed.push("description"); }
+  if (r.quantity != null) { it.quantity = String(r.quantity); changed.push("quantity"); }
+  if (r.unitPriceCents != null && r.unitPriceCents > 0) { it.unitPrice = centsStr(r.unitPriceCents); changed.push("price"); }
+  form.touched.items = true;
+  lm.msg = changed.length ? "Line " + (idx + 1) + " updated: " + changed.join(", ") + "." : "Didn't catch a line in that. Try again or type it.";
+  lm.msgErr = !changed.length; lm.msgIdx = idx;
+  renderItems(); refreshBits();
+}
+function toggleLineMic(i, btn) {
+  if (lm.active && lm.idx === i) { stopLineMic(true); if (btn) { var again = document.querySelector('[data-line-mic="' + i + '"]'); if (again) again.focus(); } return; }
+  stopLineMic(true);   // another line was listening: finish it first
+  stopMic();           // the main mic
+  lm.msg = "";
+  var C = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!C) { lm.msg = "Voice typing isn't available in this browser. Type the line, or use your keyboard's mic button."; lm.msgErr = false; lm.msgIdx = i; lineMicUI(); return; }
+  var go = function () {
+    lm.active = true; lm.idx = i; lm.Ctor = C; lm.text = ""; lm.baseText = ""; lm.blocked = false; lm.restarts = 0; lm.want = true; lm.session++;
+    startLineRec(); lineMicUI();
+  };
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "microphone" }).then(function (st) { if (st && st.state === "denied") { lm.msg = micBlockedMsg(); lm.msgErr = true; lm.msgIdx = i; lineMicUI(); } else go(); }, go);
+      return;
+    }
+  } catch (e) {}
+  go();
+}
+function startLineRec() {
+  var rec = new lm.Ctor(); lm.starting = true; rec.lang = "en-US"; rec.interimResults = true; rec.continuous = true;
+  rec.onstart = function () { lm.starting = false; lm.listening = true; lineMicUI(); };
+  rec.onresult = function (e) {
+    var s = ""; for (var k = 0; k < e.results.length; k++) s += (e.results[k][0] ? e.results[k][0].transcript : "") + " ";
+    s = s.replace(/\s+/g, " ").trim(); if (!s) return;
+    lm.restarts = 0; lm.text = lm.baseText ? lm.baseText + " " + s : s;
+    lineMicUI();
+  };
+  rec.onend = function () {
+    lm.listening = false; lm.starting = false; lm.baseText = lm.text;
+    if (lm.active && lm.want && !lm.blocked) {
+      if (++lm.restarts <= 6) { var g = lm.session; setTimeout(function () { if (lm.active && lm.want && lm.session === g) startLineRec(); }, 250); }
+      else { stopLineMic(true); }
+    }
+    lineMicUI();
+  };
+  rec.onerror = function (e) {
+    var c = e && e.error ? String(e.error) : ""; lm.listening = false; lm.starting = false;
+    if (c === "not-allowed" || c === "service-not-allowed") { lm.blocked = true; lm.want = false; lm.active = false; lm.msg = micBlockedMsg(); lm.msgErr = true; lm.msgIdx = lm.idx; }
+    else if (c === "audio-capture") { lm.want = false; lm.active = false; lm.msg = "No microphone found. Type the line instead."; lm.msgErr = true; lm.msgIdx = lm.idx; }
+    else if (c === "network") { lm.want = false; lm.active = false; lm.msg = "Voice needs an internet connection. Retry, or type."; lm.msgErr = true; lm.msgIdx = lm.idx; }
+    else if (c !== "aborted" && c !== "no-speech" && c !== "") { lm.want = false; }
+    lineMicUI();
+  };
+  lm.rec = rec;
+  try { rec.start(); } catch (e) { lm.starting = false; lm.want = false; lm.active = false; lm.msg = "Couldn't start the mic. Type the line instead."; lm.msgErr = true; lm.msgIdx = lm.idx; }
+  lineMicUI();
 }
 
 /* ---------- global click handling ---------- */
@@ -1944,7 +2107,7 @@ window.addEventListener("beforeunload", function (e) { if (form && formDirty()) 
 loadDb();
 if (!db.profile.seen && !db.invoices.length) { ui.view = "business"; ui.firstRun = true; }
 paintBanner();
-window.InvoiceMaker = { parseText: parseText, calcTotals: calcTotals };   // handy for testing in the console
+window.InvoiceMaker = { parseText: parseText, parseLinePhrase: parseLinePhrase, calcTotals: calcTotals };   // handy for testing in the console
 render();
 </script>
 </body>
