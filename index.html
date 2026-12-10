@@ -351,7 +351,7 @@ textarea.input{resize:vertical;min-height:88px;line-height:1.45}
 .transcript-wrap{margin:52px auto 0;max-width:36rem;text-align:left}
 .transcript-wrap .label{display:flex;justify-content:space-between;align-items:baseline}
 .input.transcript{
-  min-height:108px;border-radius:16px;
+  min-height:108px;max-height:40vh;overflow-y:auto;border-radius:16px;
   background:var(--surface);box-shadow:0 1px 2px rgba(20,17,14,.04);
 }
 .voice-hero.is-listening .input.transcript{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
@@ -391,7 +391,7 @@ textarea.input{resize:vertical;min-height:88px;line-height:1.45}
 .item-mic.mic-on,.item-mic.mic-starting{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .item-mic.mic-on::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--accent);animation:micring 1.6s ease-out infinite}
 .item-card.is-listening{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
-.line-listen{margin:8px 0 0;font-size:12.5px;font-weight:650;color:var(--accent-deep);display:flex;align-items:center;gap:6px}
+.line-listen{margin:8px 0 0;font-size:12.5px;font-weight:650;color:var(--accent-deep);display:block;max-height:5.2em;overflow-y:auto;overflow-wrap:anywhere}
 .line-listen[hidden]{display:none}
 .line-listen.err{color:var(--red);font-weight:500}
 .btn-add{width:100%;border:1px dashed var(--border);color:var(--accent-deep);min-height:48px;border-radius:16px;font-weight:650;background:transparent}
@@ -1692,7 +1692,7 @@ function viewForm(app) {
   h += '</div></div><div class="preview-col"><p class="kicker no-print">Preview</p><div id="preview"></div></div></div>';
   app.innerHTML = h;
 
-  $("qf-text").value = qf.text; $("qf-fill").disabled = qf.text.trim().length < 3;
+  $("qf-text").value = qf.text; $("qf-fill").disabled = qf.text.trim().length < 3; trackScrollUp($("qf-text")); followBottom($("qf-text"), false);
   renderItems(); refreshBits();
   wireForm();
   startExamples();
@@ -1750,6 +1750,7 @@ function wireForm() {
   var timer = null;
   function onText() {
     qf.text = ta.value; qf.baseText = ta.value;
+    trackScrollUp(ta); followBottom(ta, !!(qf.listening || qf.starting || qf.want));   // keyboard voice typing lands here too
     fill.disabled = qf.text.trim().length < 3;
     ["qf-done", "qf-err"].forEach(function (id) { $(id).hidden = true; });
     clearTimeout(timer);
@@ -1871,6 +1872,19 @@ function toggleMic() {
   } catch (e) {}
   go();
 }
+/* Keep the newest spoken words visible: scroll a box to its bottom.
+   While listening we always follow the bottom; otherwise only if the user hadn't scrolled up. */
+function followBottom(el, force) {
+  if (!el) return;
+  if (force || !el._userUp) el.scrollTop = el.scrollHeight;
+}
+function trackScrollUp(el) {
+  if (!el || el._scrollTracked) return;
+  el._scrollTracked = true;
+  el.addEventListener("scroll", function () {
+    el._userUp = el.scrollHeight - el.scrollTop - el.clientHeight > 12;
+  }, { passive: true });
+}
 function startRec() {
   var rec = new qf.Ctor(); qf.starting = true; rec.lang = "en-US"; rec.interimResults = true; rec.continuous = true;
   rec.onstart = function () { qf.starting = false; qf.listening = true; micUI(); };
@@ -1878,7 +1892,7 @@ function startRec() {
     var s = ""; for (var i = 0; i < e.results.length; i++) s += (e.results[i][0] ? e.results[i][0].transcript : "") + " ";
     s = s.replace(/\s+/g, " ").trim(); if (!s) return;
     qf.restarts = 0; var base = qf.baseText.trim(); qf.text = base ? base + " " + s : s;
-    var ta = $("qf-text"); if (ta) ta.value = qf.text;
+    var ta = $("qf-text"); if (ta) { ta.value = qf.text; trackScrollUp(ta); followBottom(ta, true); }
     var fb = $("qf-fill"); if (fb) fb.disabled = qf.text.trim().length < 3;
     clearTimeout(qf.t); qf.t = setTimeout(function () { if (form && qf.text.trim().length >= 12) applyParsed(parseText(qf.text, todayStr()), false); }, 900);
     scheduleDraft();
@@ -1981,6 +1995,7 @@ function lineMicUI() {
     else if (on && lm.starting) txt = "Starting…";
     else if (lm.msg && lm.msgIdx === i) { txt = lm.msg; err = lm.msgErr; }
     st.textContent = txt; st.hidden = !txt; st.classList.toggle("err", err);
+    if (on && lm.listening) st.scrollTop = st.scrollHeight;
   });
 }
 function stopLineMic(apply) {
