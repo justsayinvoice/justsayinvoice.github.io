@@ -365,13 +365,10 @@ textarea.input{resize:vertical;min-height:88px;line-height:1.45}
 .cl-head .n{color:var(--accent-deep)}
 .bar{height:5px;border-radius:9px;background:var(--surface-alt);margin:8px 0 10px;overflow:hidden}
 .bar>div{height:100%;background:var(--accent);border-radius:9px;transition:width .35s ease}
-.cl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:cl}
-.cl li{counter-increment:cl;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--dim);min-height:30px;padding:2px 0}
-.cl li::before{content:counter(cl) ".";flex:none;width:16px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim)}
-.cl li.done::before{color:var(--text)}
+.cl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.cl li{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--dim);min-height:30px;padding:2px 0}
 .cl-txt{display:flex;flex:1;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;min-width:0}
 .cl-opt{font-size:11.5px;font-weight:500;color:var(--dim);opacity:.85}
-.cl-ex{font-size:12px;color:var(--dim);opacity:.8;font-weight:400}
 .cl li.done{color:var(--text);font-weight:650}
 .cl .ring{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex:none;display:grid;place-items:center;font-size:11px}
 .cl li.done .ring{background:var(--paid);border-color:var(--paid);color:#fff}
@@ -1634,13 +1631,13 @@ function formTotals() { var tr = toNum(form.taxRate); return calcTotals(parsedIt
 function checklist() {
   var hasWork = form.items.some(function (i) { return i.description.trim() && toCents(i.unitPrice) !== 0; });
   return [
-    { l: "Customer name", ex: "who it's for", d: !!form.customerName.trim() },
-    { l: "Work done and price", ex: "3 hours at $45 an hour", d: hasWork },
-    { l: "How they'll pay", ex: "Venmo, Zelle, check, cash", d: !!form.paymentInstructions.trim() },
-    { l: "Due date", ex: "due Friday, due in 2 weeks", d: form.dueGiven && validIso(form.dueDate) },
-    { l: "Email", ex: "their email address", opt: true, d: /\S+@\S+\.\S+/.test(form.customerEmail.trim()) },
-    { l: "Address", ex: "where the work was done", opt: true, d: !!form.customerAddress.trim() },
-    { l: "Note to customer", ex: "thanks for your business", opt: true, d: !!form.notes.trim() }
+    { l: "Customer name", d: !!form.customerName.trim() },
+    { l: "Work done and price", d: hasWork },
+    { l: "How they'll pay", d: !!form.paymentInstructions.trim() },
+    { l: "Due date", d: form.dueGiven && validIso(form.dueDate) },
+    { l: "Email", opt: true, d: /\S+@\S+\.\S+/.test(form.customerEmail.trim()) },
+    { l: "Address", opt: true, d: !!form.customerAddress.trim() },
+    { l: "Note to customer", opt: true, d: !!form.notes.trim() }
   ];
 }
 function viewForm(app) {
@@ -1718,7 +1715,7 @@ function refreshChecklist() {
   var box = $("qf-check"); if (!box || !form) return;
   var c = checklist(), n = c.filter(function (x) { return x.d; }).length;
   var h = '<div class="cl-head"><span>Say it in this order:</span><span class="n tabular">' + n + " of " + c.length + '</span></div><div class="bar" aria-hidden="true"><div style="width:' + Math.round(n / c.length * 100) + '%"></div></div><ol class="cl">';
-  c.forEach(function (x) { h += '<li class="' + (x.d ? "done" : "") + '"><span class="ring" aria-hidden="true">' + (x.d ? "✓" : "") + '</span><span class="cl-txt"><span class="cl-lbl">' + esc(x.l) + (x.opt ? ' <span class="cl-opt">(optional)</span>' : "") + '</span>' + (x.ex ? '<span class="cl-ex">e.g. ' + esc(x.ex) + "</span>" : "") + '<span class="sr-only">' + (x.d ? " — done" : " — not yet") + "</span></span></li>"; });
+  c.forEach(function (x) { h += '<li class="' + (x.d ? "done" : "") + '"><span class="ring" aria-hidden="true">' + (x.d ? "✓" : "") + '</span><span class="cl-txt"><span class="cl-lbl">' + esc(x.l) + (x.opt ? ' <span class="cl-opt">(optional)</span>' : "") + '</span>' + '<span class="sr-only">' + (x.d ? " — done" : " — not yet") + "</span></span></li>"; });
   box.innerHTML = h + "</ol>";
 }
 function renderItems() {
