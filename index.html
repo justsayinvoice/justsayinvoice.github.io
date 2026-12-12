@@ -2635,7 +2635,7 @@ function micUI() {
   var label = qf.listening ? "Listening… tap to stop" : qf.starting ? "Starting…" : "Tap to talk";
   if (lab) lab.textContent = label;
   b.setAttribute("aria-label", label);
-  if (l) l.hidden = !qf.listening;
+  if (l) l.hidden = true; // the mic button label already says "Listening… tap to stop"
   var hero = document.querySelector(".voice-hero");
   if (hero) hero.classList.toggle("is-listening", !!qf.listening);
 }
